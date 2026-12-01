@@ -2,7 +2,9 @@
 
 **Artigo:** Sin, H. J. e Silva, M. D. (2026). *Predicting Asthma Exacerbations in Digital Health Ecosystems Using Machine Learning Frameworks*. Anais do Encontro Nacional de Inteligência Artificial e Computacional (ENIAC 2026). SBC.
 
-**Data desta errata:** 5 de novembro de 2026
+**Data desta errata:** 5 de novembro de 2026 (atualizada em 1º de dezembro de 2026)
+
+**DOI da versão publicada:** [10.5753/eniac.2026.30598](https://doi.org/10.5753/eniac.2026.30598)
 
 **Versão corrigida:** [`ENIAC2026_artigo_corrigido.pdf`](ENIAC2026_artigo_corrigido.pdf)
 
@@ -10,7 +12,7 @@
 
 ## Adendo (novembro de 2026): estudo de ablação
 
-Um estudo de ablação posterior à publicação reproduziu exatamente os resultados da Tabela 3 (XGBoost: AUC 0,913; recall 0,892 no limiar 0,466). No entanto, ao remover as três variáveis sintéticas derivadas do rótulo (`riskScore`, `hadCrisisToday` e `emergencyCount`, geradas a partir do `symptom_score`, que também define `high_risk`), a AUC de todos os modelos cai para cerca de 0,50, equivalente ao acaso.
+Um estudo de ablação posterior à publicação reproduziu exatamente os resultados da Tabela 3 (XGBoost: AUC 0,913; recall 0,892 no limiar 0,466). No entanto, ao remover as três variáveis sintéticas derivadas do rótulo (`riskScore` e `hadCrisisToday`, calculadas a partir do `symptom_score`, que também define `high_risk`; e `emergencyCount`, sorteada com probabilidade que depende diretamente de `high_risk`), a AUC de todos os modelos cai para cerca de 0,50, equivalente ao acaso.
 
 | Cenário | AUC do XGBoost (teste) | AUC média (30 dobras) |
 |---|---|---|
@@ -19,9 +21,37 @@ Um estudo de ablação posterior à publicação reproduziu exatamente os result
 | Sem as 3 variáveis derivadas do rótulo | 0,434 | 0,479 |
 | Apenas as colunas originais da base | 0,431 | 0,493 |
 
-Assim, o desempenho reportado decorre de vazamento de dados por construção, e não de capacidade preditiva. Os resultados devem ser interpretados como uma **demonstração do pipeline metodológico**, e não como evidência de que o modelo prevê o risco de exacerbação. A Seção 4.3 do artigo já indicava essa sobreposição; a ablação mostrou que ela explica a totalidade do desempenho.
+Assim, o desempenho reportado decorre de vazamento de dados por construção, e não de capacidade preditiva. Os resultados devem ser interpretados como uma **demonstração do pipeline metodológico**, e não como evidência de que o modelo prevê o risco de exacerbação. A Seção 4.3 do artigo publicado mencionava apenas que o `riskScore` introduzia uma sobreposição indireta que contribuía "parcialmente" para a AUC. O artigo descrevia as quatro variáveis como sintéticas, mas não informava que `hadCrisisToday` e `emergencyCount` também derivavam do rótulo, nem que `emergencyCount` dependia diretamente de `high_risk`. A ablação mostrou que essas três variáveis explicam a totalidade do desempenho.
 
-Os testes estatísticos (Wilcoxon pareado, 30 dobras de validação cruzada 10-fold repetida 3 vezes) indicam ainda que, no cenário original, a Regressão Logística é significativamente superior ao XGBoost (p < 0,001).
+Os testes estatísticos (Wilcoxon pareado, 30 dobras de validação cruzada 10-fold repetida 3 vezes) indicam ainda que, no cenário original, a Regressão Logística teve AUC maior que o XGBoost (diferença média de 0,015; p ≈ 1,9 × 10⁻⁹). Esse valor de p deve ser lido como indicativo: as dobras de validação cruzada repetida não são independentes, o que torna o teste otimista, e 1,9 × 10⁻⁹ é o menor valor possível no teste exato com 30 pares (significa apenas que as 30 diferenças tiveram o mesmo sinal).
+
+### Limiar de decisão escolhido no conjunto de teste
+
+O artigo publicado informa que o limiar de 0,466 foi "calibrado para maximizar o F1-Score", mas não diz em qual conjunto. No código ([`eniac_experiment.py`](eniac_experiment.py), seção 7), o limiar foi escolhido varrendo valores sobre o **próprio conjunto de teste**, que o artigo descreve como "independente". Por isso, o Recall de 89,2% no limiar otimizado é uma estimativa otimista, mesmo sem considerar o vazamento. Com o limiar calibrado apenas no treino (predições fora da dobra), o XGBoost obtém Recall de 0,899 e especificidade de 0,751 no cenário original. Sem as variáveis derivadas do rótulo, todos os modelos passam a classificar praticamente todos os casos como alto risco (Recall 1,000, especificidade 0,000). Ver [`revista/experimento_revisado.py`](revista/experimento_revisado.py) e [`revista/resultados/tabela_resultados.csv`](revista/resultados/tabela_resultados.csv).
+
+### Correções de interpretação na versão corrigida (dezembro de 2026)
+
+A versão corrigida publicada em 5 de novembro ajustava apenas as referências. Ela ainda afirmava capacidade preditiva e, em dois pontos, ficou menos transparente que a versão publicada. A versão de dezembro corrige isso:
+
+| Onde | Texto anterior | Correção |
+|---|---|---|
+| Primeira página | Sem aviso | Nota de correção com o resultado da ablação, a escolha do limiar no teste e o link para esta errata. |
+| Resumo e *Abstract* | "base de dados de perfis asmáticos"; "forte capacidade de classificação" | A base é descrita como sintética, enriquecida com quatro variáveis simuladas; o texto informa o resultado da ablação e que os resultados demonstram o pipeline, não capacidade preditiva. Apenas 124 dos 2.392 registros (5,2%) têm diagnóstico de asma. |
+| Seção 1 | "No Brasil, figura entre as principais causas de internação no SUS [...]" (Carvalho-Pinto et al., 2021) | A diretriz citada não traz essa afirmação. Passa a dizer o que ela sustenta: a asma grave impõe custos elevados às famílias e ao SUS. |
+| Seção 3 | O XGBoost calibrado "para blindar o paciente contra falsos negativos, validando a viabilidade de conversão [...] para inferência leve na borda" | A conversão para inferência na borda passa a ser descrita como objetivo futuro, não implementado nem testado. |
+| Seção 4.2 | Etapas 1 e 2 descritas como parte do experimento (imputação por mediana móvel, janelas de 7 e 14 dias, dados climáticos) | Esclarece que essas etapas descrevem o pipeline proposto para o aplicativo. A base *proxy* não tem valores ausentes nem dados temporais ou climáticos; o experimento usou as 11 colunas da base, com normalização Min-Max, e as 4 variáveis sintéticas. |
+| Seções 4.2.4 e 5.1 | "preservando a distribuição epidemiológica real"; "refletindo a realidade epidemiológica" | Retirado: a base é sintética. |
+| Seção 4.1 | "descartando viés no desenho do rótulo" | Esclarece que a verificação trata só do balanceamento das classes, não da validade do rótulo. |
+| Seção 4.3 | Sobreposição "indireta" e "parcial" apenas do `riskScore` | Descreve as três variáveis derivadas do rótulo e o resultado da ablação. |
+| Seção 5 | "4 variáveis mapeadas ao Afilaxy" (a versão publicada dizia "sintéticas"; a versão de novembro havia retirado a palavra) | "4 variáveis sintéticas que emulam dados do Afilaxy, três delas geradas a partir do rótulo". |
+| Seção 5.1 | "Na ausência de testes estatísticos [...]" | Acrescenta o resultado do Wilcoxon da ablação, com a ressalva acima. |
+| Seção 5.1 | "O XGBoost é adotado como modelo de referência para implantação (*deployment*)" | Passa a ser apenas o modelo de referência das análises seguintes: sem capacidade preditiva demonstrada, não há base para implantá-lo. |
+| Seção 5.2 | "alta capacidade de detecção"; "avanço na triagem automatizada" | Retirado. |
+| Seção 5.3 | Limiar "calibrado para maximizar o F1-Score" | Acrescenta que o limiar foi escolhido no conjunto de teste. |
+| Seção 5.4 | `emergencyCount` como "contagem de acionamentos do botão de emergência no app"; `riskScore` como "saída do motor heurístico do Afilaxy"; importâncias "compatíveis com o conhecimento clínico" | As duas são descritas como variáveis sintéticas derivadas do rótulo; o predomínio delas é apontado como assinatura do vazamento. |
+| Figura 3 | Eixo rotulado "Ganho Relativo (F-Score Weight)" | A legenda informa que os valores são de ganho relativo e que o rótulo "F-Score Weight" está incorreto. |
+| Seção 5.5 | "Superação do Motor Heurístico" | Nenhuma comparação com o escore heurístico foi feita; o item passa a dizer isso. |
+| Conclusão | "elevada capacidade discriminativa [...] superando abordagens puramente heurísticas" (frase acrescentada na versão de novembro; não constava da versão publicada) | Substituída pelo resultado da ablação. |
 
 Script e resultados: [`ablacao.py`](ablacao.py) e [`ablacao_resultados.csv`](ablacao_resultados.csv). Para reproduzir: `python ablacao.py asthma_disease_data.csv ablacao_resultados.csv`.
 

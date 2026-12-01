@@ -31,10 +31,13 @@ from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
 from sklearn.metrics import (roc_auc_score, recall_score, f1_score,
                               precision_score, confusion_matrix)
 from xgboost import XGBClassifier
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent  # caminhos relativos ao repositório
 
 # ── 1. CARREGAMENTO ──────────────────────────────────────────────────────────
 print("Carregando dados...")
-df = pd.read_csv('/home/afilaxy/Projetos/ENIAC/Afilaxy ML ENIAC/asthma_disease_data.csv')
+df = pd.read_csv(RAIZ / 'asthma_disease_data.csv')
 df = df.drop(columns=['PatientID', 'DoctorInCharge', 'Diagnosis'])
 
 # ── 2. TARGET GINA ───────────────────────────────────────────────────────────
@@ -145,7 +148,7 @@ print("\n\n=== TABELA 3 ===")
 df_res = pd.DataFrame(results).T
 df_res.index.name = 'Modelo'
 print(df_res.to_string())
-df_res.to_csv('/home/afilaxy/Projetos/ENIAC/tabela3_resultados.csv')
+df_res.to_csv(RAIZ / 'tabela3_resultados.csv')
 
 # ── 7. THRESHOLD E MÉTRICAS DO XGBOOST ───────────────────────────────────────
 xgb   = best_models['XGBoost']
@@ -184,8 +187,8 @@ ax.legend(fontsize=9)
 ax.set_xlim(0, 1); ax.set_ylim(0, 1.05)
 ax.grid(True, alpha=0.3)
 fig2.tight_layout()
-fig2.savefig('/home/afilaxy/Projetos/ENIAC/figura2_threshold.pdf', dpi=200)
-fig2.savefig('/home/afilaxy/Projetos/ENIAC/figura2_threshold.png', dpi=200)
+fig2.savefig(RAIZ / 'figura2_threshold.pdf', dpi=200)
+fig2.savefig(RAIZ / 'figura2_threshold.png', dpi=200)
 plt.close()
 print("  Figura 2 salva.")
 
@@ -206,8 +209,8 @@ ax.set_title('Importância Relativa das Features (XGBoost)', fontsize=11)
 ax.set_xlim(0, imp.max() * 1.3)
 ax.grid(True, axis='x', alpha=0.3)
 fig3.tight_layout()
-fig3.savefig('/home/afilaxy/Projetos/ENIAC/figura3_feature_importance.pdf', dpi=200)
-fig3.savefig('/home/afilaxy/Projetos/ENIAC/figura3_feature_importance.png', dpi=200)
+fig3.savefig(RAIZ / 'figura3_feature_importance.pdf', dpi=200)
+fig3.savefig(RAIZ / 'figura3_feature_importance.png', dpi=200)
 plt.close()
 print("  Figura 3 salva.")
 
