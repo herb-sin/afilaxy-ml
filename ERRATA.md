@@ -6,9 +6,9 @@
 
 **DOI da versão publicada:** [10.5753/eniac.2026.30598](https://doi.org/10.5753/eniac.2026.30598)
 
-**Versão final corrigida:** de 13 de dezembro de 2026, preparada para substituir o artigo na SBC OpenLib (SOL). Esta errata descreve essa versão.
+**Versão final corrigida:** [`ENIAC2026_artigo_corrigido.pdf`](ENIAC2026_artigo_corrigido.pdf), de 13 de dezembro de 2026, preparada para substituir o artigo na SBC OpenLib (SOL). Esta errata descreve essa versão.
 
-**Versão corrigida anterior:** o arquivo [`ENIAC2026_artigo_corrigido.pdf`](ENIAC2026_artigo_corrigido.pdf), neste repositório, ainda é o de 1º de dezembro. As diferenças entre as duas estão na [revisão final](#revisão-final-13-de-dezembro-de-2026).
+**Versão corrigida anterior:** [PDF de 1º de dezembro de 2026](https://github.com/herb-sin/afilaxy-ml/blob/dec7825/ENIAC2026_artigo_corrigido.pdf), no histórico deste repositório. As diferenças entre as duas estão na [revisão final](#revisão-final-13-de-dezembro-de-2026).
 
 ---
 
@@ -70,6 +70,7 @@ Uma nova conferência do artigo contra os dados, o código e os textos das refer
 
 | Onde | Texto de 1º de dezembro | Correção |
 |---|---|---|
+| Primeira página | Caixa com a nota de correção | Passa a ser uma linha no rodapé, que informa que a versão substitui a publicada originalmente e traz o link para esta errata. O resultado da ablação e a escolha do limiar no teste continuam no Resumo, no *Abstract* e no corpo do artigo. |
 | Resumo, *Abstract* e Seções 1, 4.1, 4.2.4, 4.3 e 5.1 | Rótulo definido com base nos critérios ou nas diretrizes da GINA | O rótulo é **inspirado** nos critérios da GINA, mas não os reproduz: conta cinco sintomas da base, e não os quatro itens avaliados nas últimas quatro semanas. |
 | Seção 1 | "mais de 260 milhões de pessoas" e "450 mil mortes anuais evitáveis" (GINA, 2024) | O relatório citado informa cerca de 300 milhões de pessoas e em torno de mil mortes por dia, a maioria evitável. |
 | Seção 1 | Escores heurísticos "falham em mapear correlações não lineares" | Passa a ser uma hipótese: eles "podem não capturar relações não lineares". |
