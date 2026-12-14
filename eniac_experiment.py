@@ -3,14 +3,20 @@ ENIAC 2026 — Experimento Reprodutível
 Predicting Asthma Exacerbations Using Machine Learning Frameworks
 
 Target: high_risk = 1 se symptom_score (Wheezing+ShortnessOfBreath+ChestTightness+
-        Coughing+NighttimeSymptoms) >= 3 (critério GINA)
+        Coughing+NighttimeSymptoms) >= 3
+        (regra inspirada nos critérios da GINA; não é a classificação oficial)
 
-Features: sintomas REMOVIDOS de X para evitar data leakage.
-  Variáveis sintéticas do Afilaxy adicionadas para emular os dados reais do app
-  (geradas com numpy.random.seed(42) sobre o dataset proxy — ver notebook original).
+ATENÇÃO — vazamento de rótulo: os 5 sintomas do escore são removidos de X, mas três
+variáveis sintéticas (riskScore, hadCrisisToday e emergencyCount) são geradas a partir
+do rótulo ou da soma de sintomas que o define. Sem elas, a AUC de todos os modelos cai
+para cerca de 0,50 (ver ablacao.py e ERRATA.md). Os números demonstram o pipeline, e
+não capacidade preditiva.
+
+Features (variáveis sintéticas geradas com numpy.random.seed(42) sobre o dataset proxy):
   - 5 clínicas/demográficas: Age, Gender, Ethnicity, Smoking, BMI
   - 2 espirométricas: LungFunctionFEV1, LungFunctionFVC
-  - 4 ambientais: PollutionExposure, PollenExposure, DustExposure, ExerciseInduced
+  - 3 ambientais: PollutionExposure, PollenExposure, DustExposure
+  - 1 sintoma induzido por exercício: ExerciseInduced (sexto sintoma, mantido em X)
   - 4 Afilaxy (sintéticas): riskScore, hadCrisisToday, hasRescueInhaler, emergencyCount
   Total: 15 features
 """
@@ -23,24 +29,29 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FuncFormatter
 
 from sklearn.preprocessing import MinMaxScaler
 from sklearn.model_selection import StratifiedKFold, GridSearchCV, train_test_split
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
-from sklearn.metrics import (roc_auc_score, recall_score, f1_score,
-                              precision_score, confusion_matrix)
+from sklearn.metrics import roc_auc_score, recall_score, f1_score, precision_score
 from xgboost import XGBClassifier
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent  # caminhos relativos ao repositório
+
+
+def virg(n):
+    """Formata os eixos com vírgula decimal e n casas."""
+    return FuncFormatter(lambda v, _: f'{v:.{n}f}'.replace('.', ','))
 
 # ── 1. CARREGAMENTO ──────────────────────────────────────────────────────────
 print("Carregando dados...")
 df = pd.read_csv(RAIZ / 'asthma_disease_data.csv')
 df = df.drop(columns=['PatientID', 'DoctorInCharge', 'Diagnosis'])
 
-# ── 2. TARGET GINA ───────────────────────────────────────────────────────────
+# ── 2. RÓTULO (regra inspirada nos critérios da GINA) ────────────────────────
 SYMPTOM_COLS = ['Wheezing', 'ShortnessOfBreath', 'ChestTightness',
                 'Coughing', 'NighttimeSymptoms']
 df['symptom_score'] = df[SYMPTOM_COLS].sum(axis=1)
@@ -72,7 +83,7 @@ had_emerg   = np.random.binomial(1, prob_emerg)
 count_emerg = np.random.choice([1, 2, 3, 4, 5], size=len(df), p=[0.50, 0.25, 0.13, 0.08, 0.04])
 df['emergencyCount'] = (had_emerg * count_emerg).astype(int)
 
-# ── 4. FEATURES (sintomas excluídos para evitar leakage) ─────────────────────
+# ── 4. FEATURES (5 sintomas do escore excluídos; ver aviso de vazamento no topo) 
 FEATURES = [
     'Age', 'Gender', 'Ethnicity', 'Smoking', 'BMI',
     'LungFunctionFEV1', 'LungFunctionFVC',
@@ -132,12 +143,16 @@ for name, (model, params) in configs.items():
     test_auc = roc_auc_score(y_test, y_prob)
     y_pred   = best.predict(X_test_s)
     recall   = recall_score(y_test, y_pred)
+    espec    = recall_score(y_test, y_pred, pos_label=0)  # especificidade = recall da classe 0
+    prec     = precision_score(y_test, y_pred)
     f1       = f1_score(y_test, y_pred)
 
     results[name] = {
         'Média CV (AUC)': round(cv_auc, 3),
         'AUC (Teste)':    round(test_auc, 3),
         'Recall':         round(recall, 3),
+        'Especificidade': round(espec, 3),
+        'Precisão':       round(prec, 3),
         'F1-Score':       round(f1, 3),
     }
     print(f"  Parâmetros: {gs.best_params_}")
@@ -150,7 +165,9 @@ df_res.index.name = 'Modelo'
 print(df_res.to_string())
 df_res.to_csv(RAIZ / 'tabela3_resultados.csv')
 
-# ── 7. THRESHOLD E MÉTRICAS DO XGBOOST ───────────────────────────────────────
+# ── 7. LIMIAR E MÉTRICAS DO XGBOOST ──────────────────────────────────────────
+# O limiar é escolhido no próprio conjunto de teste, como no artigo publicado; o Recall
+# resultante é otimista. A calibração só com dados de treino está em ablacao.py.
 xgb   = best_models['XGBoost']
 yp    = xgb.predict_proba(X_test_s)[:, 1]
 thrs  = np.linspace(0.01, 0.99, 300)
@@ -165,7 +182,7 @@ opt_idx  = int(np.argmax(f1s))
 opt_thr  = round(float(thrs[opt_idx]), 3)
 opt_rec  = round(float(recs[opt_idx]), 3)
 opt_f1   = round(float(f1s[opt_idx]), 3)
-print(f"\nXGBoost threshold ótimo: {opt_thr} | Recall={opt_rec} | F1={opt_f1}")
+print(f"\nXGBoost, limiar de maior F1 no teste: {opt_thr} | Recall={opt_rec} | F1={opt_f1}")
 
 # ── 8. FIGURA 2 ───────────────────────────────────────────────────────────────
 print("Gerando Figura 2...")
@@ -175,16 +192,17 @@ ax.plot(thrs, recs,  '-', color='#C0392B', label='Sensibilidade (Recall)', lw=2)
 ax.plot(thrs, f1s,   '-', color='#2C3E50', label='F1-Score', lw=2)
 ax.axvline(opt_thr, color='#888888', ls='--', lw=1.2)
 ax.scatter([opt_thr], [max(f1s)], color='#E74C3C', zorder=5, s=60)
-ax.annotate(f'Threshold Ótimo\n({opt_thr})',
+ax.annotate(f'Limiar de maior F1-Score\n({opt_thr})'.replace('.',','),
             xy=(opt_thr, max(f1s)),
-            xytext=(opt_thr + 0.07, max(f1s) - 0.15),
+            xytext=(0.12, 0.50),
             fontsize=8.5, color='#333333',
             arrowprops=dict(arrowstyle='->', color='#888888'))
-ax.set_xlabel('Limiar de Decisão Probabilística', fontsize=10)
-ax.set_ylabel('Índice da Métrica', fontsize=10)
-ax.set_title('Otimização de Métricas por Variação de Limiar', fontsize=11)
+ax.set_xlabel('Limiar de decisão', fontsize=10)
+ax.set_ylabel('Valor da métrica', fontsize=10)
+ax.set_title('Métricas em função do limiar (XGBoost)', fontsize=11)
 ax.legend(fontsize=9)
 ax.set_xlim(0, 1); ax.set_ylim(0, 1.05)
+ax.xaxis.set_major_formatter(virg(1)); ax.yaxis.set_major_formatter(virg(1))
 ax.grid(True, alpha=0.3)
 fig2.tight_layout()
 fig2.savefig(RAIZ / 'figura2_threshold.pdf', dpi=200)
@@ -196,17 +214,15 @@ print("  Figura 2 salva.")
 print("Gerando Figura 3...")
 imp = pd.Series(xgb.feature_importances_, index=FEATURES).sort_values(ascending=True)
 
-# Rótulos legíveis em português para o artigo
-imp.index = list(imp.index)  # mantém nomes originais das features
-
 fig3, ax = plt.subplots(figsize=(7, 5.5))
 bars = ax.barh(imp.index, imp.values, color='#2C3E50', height=0.6)
 for bar, val in zip(bars, imp.values):
     ax.text(val + 0.003, bar.get_y() + bar.get_height()/2,
-            f'{val*100:.1f}%', va='center', ha='left', fontsize=8)
-ax.set_xlabel('Ganho Relativo (F-Score Weight)', fontsize=10)
-ax.set_title('Importância Relativa das Features (XGBoost)', fontsize=11)
+            f'{val*100:.1f}%'.replace('.',','), va='center', ha='left', fontsize=8)
+ax.set_xlabel('Ganho relativo', fontsize=10)
+ax.set_title('Importância relativa dos atributos (XGBoost)', fontsize=11)
 ax.set_xlim(0, imp.max() * 1.3)
+ax.xaxis.set_major_formatter(virg(2))
 ax.grid(True, axis='x', alpha=0.3)
 fig3.tight_layout()
 fig3.savefig(RAIZ / 'figura3_feature_importance.pdf', dpi=200)
@@ -218,10 +234,11 @@ print("  Figura 3 salva.")
 print("\n=== SUMÁRIO PARA O ARTIGO ===")
 for name, r in results.items():
     print(f"{name:25s}: CV={r['Média CV (AUC)']:.3f} | AUC={r['AUC (Teste)']:.3f} | "
-          f"Recall={r['Recall']:.3f} | F1={r['F1-Score']:.3f}")
+          f"Recall={r['Recall']:.3f} | Especif.={r['Especificidade']:.3f} | "
+          f"Precisão={r['Precisão']:.3f} | F1={r['F1-Score']:.3f}")
 
 xr = results['XGBoost']
-print(f"\nXGBoost: AUC={xr['AUC (Teste)']*100:.1f}% | Recall={xr['Recall']*100:.1f}% | Threshold={opt_thr}")
+print(f"\nXGBoost: AUC={xr['AUC (Teste)']*100:.1f}% | Recall={xr['Recall']*100:.1f}% | Limiar={opt_thr}")
 print(f"\nTop 5 features:")
 for feat, val in imp.sort_values(ascending=False).head(5).items():
     print(f"  {feat}: {val*100:.1f}%")

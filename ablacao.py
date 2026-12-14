@@ -4,19 +4,25 @@ Uso: python ablacao.py asthma_disease_data.csv ablacao_resultados.csv
 
 Reproduz exatamente a base e as variáveis sintéticas do eniac_experiment.py e compara
 cenários retirando as variáveis derivadas do próprio rótulo (high_risk / symptom_score).
+
+Na mesma pasta do segundo argumento, grava também:
+  ablacao_decomposicao.csv   de onde vem a AUC do XGBoost (30 dobras, subconjuntos de variáveis)
+  ablacao_limiar_treino.csv  métricas no teste com o limiar calibrado só no treino
 """
 import sys
 import warnings
 warnings.filterwarnings('ignore')
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from scipy.stats import wilcoxon
 from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import f1_score, recall_score, roc_auc_score
+from sklearn.metrics import f1_score, precision_score, recall_score, roc_auc_score
 from sklearn.model_selection import (GridSearchCV, RepeatedStratifiedKFold,
-                                     StratifiedKFold, cross_val_score, train_test_split)
+                                     StratifiedKFold, cross_val_predict,
+                                     cross_val_score, train_test_split)
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import MinMaxScaler
 from xgboost import XGBClassifier
@@ -72,7 +78,9 @@ y = df['high_risk']
 cv5 = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 rcv = RepeatedStratifiedKFold(n_splits=10, n_repeats=3, random_state=42)  # 30 dobras pareadas
 
-linhas, folds = [], {}
+THRS = np.linspace(0.01, 0.99, 300)
+
+linhas, linhas_treino, folds, melhores = [], [], {}, {}
 for cen, feats in CENARIOS.items():
     X = df[feats]
     X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.20, random_state=42, stratify=y)
@@ -80,12 +88,11 @@ for cen, feats in CENARIOS.items():
     X_tr_s, X_te_s = sc.transform(X_tr), sc.transform(X_te)
     for nome, (modelo, grade) in MODELOS.items():
         gs = GridSearchCV(modelo, grade, scoring='roc_auc', cv=cv5, n_jobs=-1).fit(X_tr_s, y_tr)
-        best = gs.best_estimator_
+        best = melhores[(cen, nome)] = gs.best_estimator_
         prob = best.predict_proba(X_te_s)[:, 1]
         pred = (prob >= 0.5).astype(int)
-        thrs = np.linspace(0.01, 0.99, 300)
-        f1s = [f1_score(y_te, (prob >= t).astype(int), zero_division=0) for t in thrs]
-        t_opt = thrs[int(np.argmax(f1s))]
+        f1s = [f1_score(y_te, (prob >= t).astype(int), zero_division=0) for t in THRS]
+        t_opt = THRS[int(np.argmax(f1s))]
         linhas.append({
             'Cenário': cen, 'Modelo': nome,
             'CV AUC': gs.best_score_, 'AUC teste': roc_auc_score(y_te, prob),
@@ -93,8 +100,20 @@ for cen, feats in CENARIOS.items():
             'Limiar ótimo': t_opt,
             'Recall ótimo': recall_score(y_te, (prob >= t_opt).astype(int)),
         })
-        # 30 dobras com os hiperparâmetros escolhidos, mesmo particionamento para todos
+        # Limiar calibrado só no treino (predições fora da dobra, maior F1) e aplicado ao teste
         pipe = make_pipeline(MinMaxScaler(), best)
+        oof = cross_val_predict(pipe, X_tr, y_tr, cv=cv5, method='predict_proba', n_jobs=-1)[:, 1]
+        f1s_oof = [f1_score(y_tr, (oof >= t).astype(int), zero_division=0) for t in THRS]
+        t_treino = THRS[int(np.argmax(f1s_oof))]
+        pred_treino = (prob >= t_treino).astype(int)
+        linhas_treino.append({
+            'Cenário': cen, 'Modelo': nome, 'Limiar (treino)': t_treino,
+            'Recall': recall_score(y_te, pred_treino),
+            'Especificidade': recall_score(y_te, pred_treino, pos_label=0),
+            'Precisão': precision_score(y_te, pred_treino, zero_division=0),
+            'F1': f1_score(y_te, pred_treino),
+        })
+        # 30 dobras com os hiperparâmetros escolhidos, mesmo particionamento para todos
         folds[(cen, nome)] = cross_val_score(pipe, X, y, cv=rcv, scoring='roc_auc', n_jobs=-1)
         print(f'{cen:34s} {nome:20s} AUC teste={linhas[-1]["AUC teste"]:.3f}', flush=True)
 
@@ -122,4 +141,31 @@ for cen in list(CENARIOS)[1:]:
     stat, p = wilcoxon(a, b)
     print(f'S0 vs {cen:34s} Δ={a.mean() - b.mean():+.3f}  p={p:.2e}')
 
-res.to_csv(sys.argv[2], index=False)
+# ── Limiar calibrado só no treino ─────────────────────────────────────────────
+res_treino = pd.DataFrame(linhas_treino)
+print('\n=== Métricas no teste com o limiar calibrado só no treino ===')
+print(res_treino.round(3).to_string(index=False))
+
+# ── Decomposição do vazamento: XGBoost com os hiperparâmetros do cenário S0 ───
+AMBIENTE_FEV1 = ['PollutionExposure', 'LungFunctionFEV1', 'PollenExposure']
+S0 = CENARIOS['S0 Original (15)']
+SUBCONJUNTOS = {
+    'Só poluição, FEV1 e pólen': AMBIENTE_FEV1,
+    'Só riskScore': ['riskScore'],
+    'riskScore, poluição, FEV1 e pólen': ['riskScore'] + AMBIENTE_FEV1,
+    'Todas as 15': S0,
+    'Todas menos ExerciseInduced (14)': [v for v in S0 if v != 'ExerciseInduced'],
+}
+pipe = make_pipeline(MinMaxScaler(), melhores[('S0 Original (15)', 'XGBoost')])
+decomp = []
+for nome, feats in SUBCONJUNTOS.items():
+    v = cross_val_score(pipe, df[feats], y, cv=rcv, scoring='roc_auc', n_jobs=-1)
+    decomp.append({'Variáveis': nome, 'AUC média (30 dobras)': v.mean(), 'Desvio-padrão': v.std()})
+decomp = pd.DataFrame(decomp)
+print('\n=== Decomposição do vazamento: XGBoost, AUC em 30 dobras ===')
+print(decomp.round(3).to_string(index=False))
+
+SAIDA = Path(sys.argv[2])
+res.to_csv(SAIDA, index=False)
+res_treino.to_csv(SAIDA.with_name('ablacao_limiar_treino.csv'), index=False)
+decomp.to_csv(SAIDA.with_name('ablacao_decomposicao.csv'), index=False)

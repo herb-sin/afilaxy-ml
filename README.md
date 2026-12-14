@@ -27,6 +27,25 @@ O artigo publicado nos anais do ENIAC 2026 contém erros nas referências:
 
 A responsabilidade pelos erros é dos autores. Pedimos desculpas a quem leu ou citou o trabalho.
 
+## Como reproduzir
+
+```
+pip install -r requirements.txt
+python eniac_experiment.py                                     # Tabela 3 e Figuras 2 e 3
+python ablacao.py asthma_disease_data.csv ablacao_resultados.csv   # ablação, decomposição do vazamento e limiar calibrado no treino
+```
+
+| Arquivo | Conteúdo |
+|---|---|
+| [`eniac_experiment.py`](eniac_experiment.py), [`eniac_experiment.ipynb`](eniac_experiment.ipynb) | Experimento do artigo |
+| [`tabela3_resultados.csv`](tabela3_resultados.csv), [`figura2_threshold.png`](figura2_threshold.png), [`figura3_feature_importance.png`](figura3_feature_importance.png) | Tabela 3 e Figuras 2 e 3 |
+| [`ablacao.py`](ablacao.py), [`ablacao_resultados.csv`](ablacao_resultados.csv) | Ablação por cenário |
+| [`ablacao_decomposicao.csv`](ablacao_decomposicao.csv) | AUC do XGBoost por subconjunto de variáveis (Seção 5.4 do artigo) |
+| [`ablacao_limiar_treino.csv`](ablacao_limiar_treino.csv) | Métricas com o limiar calibrado só no treino |
+| [`sbc-template-corrigido.tex`](sbc-template-corrigido.tex), [`referencias.bib`](referencias.bib) | Fonte LaTeX da versão corrigida (requer `sbc-template.sty` e `sbc.bst`, do modelo de artigos da SBC) |
+
+A *tag* [`eniac2026-versao-final`](https://github.com/herb-sin/afilaxy-ml/tree/eniac2026-versao-final) marca o estado do repositório que corresponde à versão corrigida do artigo.
+
 ## Base de dados
 
 `asthma_disease_data.csv` é o *Asthma Disease Dataset*, de Rabie El Kharoua (2024), disponível no Kaggle (<https://www.kaggle.com/datasets/rabieelkharoua/asthma-disease-dataset>, DOI [10.34740/KAGGLE/DSV/8669080](https://doi.org/10.34740/KAGGLE/DSV/8669080)) sob a licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). A base é **sintética** e transversal; apenas 124 dos 2.392 registros (5,2%) têm diagnóstico de asma. A licença MIT deste repositório cobre o código, não a base.

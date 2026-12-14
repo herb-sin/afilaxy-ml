@@ -29,7 +29,7 @@
 \definecolor{bglight}{RGB}{245, 247, 250}
 \definecolor{bordergray}{RGB}{120, 120, 120}
 % Pacotes para citações e links clicáveis
-\usepackage{cite}               % agrupa citações consecutivas
+\usepackage[space]{cite}               % agrupa citações consecutivas
 \usepackage[hidelinks]{hyperref} % torna citações e URLs clicáveis
 
 %tabelas
@@ -58,22 +58,19 @@
 
 \maketitle
 
-\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small
-\textbf{Nota de correção (dezembro de 2026).} Esta versão, depositada em dezembro de 2026, substitui a publicada originalmente nos anais do ENIAC 2026 e corrige as referências e a interpretação dos resultados. Um estudo de ablação posterior à publicação mostrou que três das quatro variáveis sintéticas (\textit{riskScore}, \textit{hadCrisisToday} e \textit{emergencyCount}) foram geradas a partir do próprio rótulo. Sem elas, a AUC de todos os modelos cai para cerca de 0,50, equivalente ao acaso. Os números da Tabela 3 se reproduzem, mas \textbf{não demonstram capacidade preditiva}: devem ser lidos como demonstração do pipeline metodológico. Além disso, o limiar de 0,466 foi escolhido no próprio conjunto de teste, o que torna otimistas as métricas obtidas com ele. Errata completa:\\ \url{https://github.com/herb-sin/afilaxy-ml/blob/main/ERRATA.md}
-}}
-\vspace{0.5em}
+\begingroup\renewcommand{\thefootnote}{}\footnotetext{Versão corrigida em dezembro de 2026, que substitui a publicada originalmente. Errata: \url{https://github.com/herb-sin/afilaxy-ml/blob/main/ERRATA.md}}\endgroup
 
 \begin{abstract}
-Screening the risk of acute asthma exacerbations is critical for digital health solutions and Patient-Generated Health Data (PGHD) integration. This study evaluates an intelligent screening model designed for the \textit{Afilaxy} mobile application to classify risk profiles based on clinical criteria from the Global Initiative for Asthma (GINA). Four machine learning algorithms were tested on a public synthetic proxy dataset enriched with four simulated app variables: Logistic Regression, Random Forest, Gradient Boosting, and XGBoost. The XGBoost model achieved an Area Under the Curve (AUC) of 91.3\% and a Sensitivity (\textit{Recall}) of 89.2\% at a decision threshold chosen on the test set. However, a post-publication ablation study showed that this performance stems from three simulated variables generated from the label itself: without them, every model performs at chance level (AUC $\approx$ 0.50). The results therefore demonstrate the methodological pipeline, not predictive ability. A valid predictive model will require prospective data with observed clinical outcomes.
+Screening the risk of acute asthma exacerbations is critical for digital health solutions and Patient-Generated Health Data (PGHD) integration. This study evaluates an intelligent screening model designed for the \textit{Afilaxy} mobile application to classify risk profiles using a symptom-count rule inspired by the Global Initiative for Asthma (GINA) criteria. Four machine learning algorithms were tested on a public synthetic proxy dataset enriched with four simulated app variables: Logistic Regression, Random Forest, Gradient Boosting, and XGBoost. The XGBoost model achieved an Area Under the Curve (AUC) of 91.3\% and a Sensitivity (\textit{Recall}) of 89.2\% at a decision threshold chosen on the test set. However, a post-publication ablation study showed that this performance stems from three simulated variables generated from the label itself: without them, every model performs at chance level (AUC $\approx$ 0.50). The results therefore demonstrate the methodological pipeline, not predictive ability. A valid predictive model will require prospective data with observed clinical outcomes.
 \end{abstract}
      
 \begin{resumo}
-A triagem do risco de exacerbações asmáticas agudas é crítica para soluções de saúde digital e integração de dados gerados por pacientes (PGHD). Este trabalho avalia um modelo de triagem inteligente projetado para o aplicativo móvel \textit{Afilaxy}, visando classificar perfis de risco de crise com base nos critérios clínicos da \textit{Global Initiative for Asthma} (GINA). Quatro algoritmos de aprendizado de máquina foram testados sobre uma base pública sintética (\textit{proxy}), enriquecida com quatro variáveis simuladas do aplicativo: Regressão Logística, Random Forest, Gradient Boosting e XGBoost. O modelo em XGBoost obteve uma Área Sob a Curva (AUC) de 91,3\% e Sensibilidade (\textit{Recall}) de 89,2\% com limiar de decisão escolhido no conjunto de teste. Um estudo de ablação posterior à publicação, porém, mostrou que esse desempenho decorre de três variáveis simuladas geradas a partir do próprio rótulo: sem elas, todos os modelos ficam no nível do acaso (AUC $\approx$ 0,50). Os resultados demonstram, portanto, o pipeline metodológico, e não capacidade preditiva. Um modelo preditivo válido exigirá dados prospectivos com desfechos clínicos observados.
+A triagem do risco de exacerbações asmáticas agudas é crítica para soluções de saúde digital e integração de dados gerados por pacientes (PGHD). Este trabalho avalia um modelo de triagem inteligente projetado para o aplicativo móvel \textit{Afilaxy}, visando classificar perfis de risco de crise por uma regra de contagem de sintomas inspirada nos critérios da \textit{Global Initiative for Asthma} (GINA). Quatro algoritmos de aprendizado de máquina foram testados sobre uma base pública sintética (\textit{proxy}), enriquecida com quatro variáveis simuladas do aplicativo: Regressão Logística, Random Forest, Gradient Boosting e XGBoost. O modelo em XGBoost obteve uma Área Sob a Curva (AUC) de 91,3\% e Sensibilidade (\textit{Recall}) de 89,2\% com limiar de decisão escolhido no conjunto de teste. Um estudo de ablação posterior à publicação, porém, mostrou que esse desempenho decorre de três variáveis simuladas geradas a partir do próprio rótulo: sem elas, todos os modelos ficam no nível do acaso (AUC $\approx$ 0,50). Os resultados demonstram, portanto, o pipeline metodológico, e não capacidade preditiva. Um modelo preditivo válido exigirá dados prospectivos com desfechos clínicos observados.
 \end{resumo}
 
 \section{Introdução} \label{sec:introducao}
 
-A asma brônquica afeta mais de 260 milhões de pessoas no mundo, sendo responsável por 450 mil mortes anuais evitáveis \cite{ginasthma2024}. No Brasil, a asma grave impõe custos elevados às famílias e ao Sistema Único de Saúde (SUS) \cite{sbt2021}. Embora o manejo eficaz dependa do reconhecimento precoce de sinais inflamatórios pré-crise, o monitoramento ambulatorial exibe um \textit{vazio assistencial}: um hiato temporal entre consultas esporádicas que força decisões baseadas em relatos retrospectivos e imprecisos dos pacientes.
+A asma brônquica afeta cerca de 300 milhões de pessoas no mundo e causa em torno de mil mortes por dia, a maioria evitável \cite{ginasthma2024}. No Brasil, a asma grave impõe custos elevados às famílias e ao Sistema Único de Saúde (SUS) \cite{sbt2021}. Embora o manejo eficaz dependa do reconhecimento precoce de sinais inflamatórios pré-crise, o monitoramento ambulatorial exibe um \textit{vazio assistencial}: um hiato temporal entre consultas esporádicas que força decisões baseadas em relatos retrospectivos e imprecisos dos pacientes.
 
 Como consequência desse modelo reativo, os dados coletados tardiamente podem ser afetados por vieses de memória e subestimação de sintomas leves. Preditores fundamentais, como variações acentuadas no índice de qualidade do ar (\textit{Air Quality Index} - AQI) e flutuações microclimáticas de umidade e temperatura, passam despercebidos pela triagem convencional até culminarem em crises agudas e urgências hospitalares. Para parametrizar a gravidade dessas ocorrências, as diretrizes da \textit{Global Initiative for Asthma} (GINA) categorizam o controle clínico do paciente com base nos sintomas das últimas quatro semanas (Tabela~\ref{tab:gina_criteria}).
 
@@ -83,7 +80,7 @@ Como consequência desse modelo reativo, os dados coletados tardiamente podem se
 \caption{Critérios GINA para Avaliação do Controle da Asma}
 \label{tab:gina_criteria}
 \vskip 0.05in
-\begin{tabular}{p{0.46\textwidth}p{0.48\textwidth}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.46\textwidth}>{\raggedright\arraybackslash}p{0.48\textwidth}}
 \hline
 \textbf{Sintomas avaliados (últimas 4 semanas)} & \textbf{Classificação do Controle (Itens Ativos)} \\ \hline
 1. Sintomas diurnos ($>2\times$/semana)          & \textbf{Controlada:} Nenhum item presente \\
@@ -93,13 +90,13 @@ Como consequência desse modelo reativo, os dados coletados tardiamente podem se
 \end{tabular}
 \vskip 0.05in
 \begin{minipage}{\textwidth}
-\footnotesize{\textit{Fonte: Adaptado de GINA (2024). *Nota: O campo de sintomas noturnos integra o cálculo do score e o treinamento, enquanto a variável de tratamento preventivo (\textit{onControllerMedication}), introduzida na v2.3.1 do aplicativo, permanece suspensa por ausência desse vetor no dataset proxy utilizado.}}
+\footnotesize{\textit{Fonte: Adaptado de GINA (2024). *Nota: O campo de sintomas noturnos integra o cálculo do score, mas não o treinamento; a variável de tratamento preventivo (\textit{onControllerMedication}), introduzida na v2.3.1 do aplicativo, permanece suspensa por ausência desse vetor no dataset proxy utilizado.}}
 \end{minipage}
 \end{table}
 
-A expansão de dispositivos móveis viabilizou a coleta de Dados Gerados por Pacientes (\textit{Patient-Generated Health Data} - PGHD). Contudo, traduzir esse fluxo heterogêneo em alertas clínicos acionáveis é um desafio, visto que scores heurísticos falham em mapear correlações não lineares. Para mitigar isso, este trabalho introduz a modelagem preditiva no arcabouço do aplicativo \textit{Afilaxy} \cite{afilaxy2025} (ativo em Android e em beta no iOS). Visando substituir sua lógica atual de pesos fixos por modelos inteligentes locais (\textit{on-device}) sob escassez inicial de dados históricos nativos, adota-se um \textit{dataset proxy} consolidado, enriquecido algoritmicamente para emular os módulos de \textit{check-in} e sensores do aplicativo.
+A expansão de dispositivos móveis viabilizou a coleta de Dados Gerados por Pacientes (\textit{Patient-Generated Health Data} - PGHD). Contudo, traduzir esse fluxo heterogêneo em alertas clínicos acionáveis é um desafio, visto que scores heurísticos de pesos fixos podem não capturar relações não lineares. Para investigar essa hipótese, este trabalho introduz a modelagem preditiva no arcabouço do aplicativo \textit{Afilaxy} \cite{afilaxy2025} (ativo em Android e em beta no iOS). Visando substituir sua lógica atual de pesos fixos por modelos inteligentes locais (\textit{on-device}) sob escassez inicial de dados históricos nativos, adota-se um \textit{dataset proxy} consolidado, enriquecido algoritmicamente para emular os módulos de \textit{check-in} e sensores do aplicativo.
 
-O objetivo geral deste artigo é avaliar a viabilidade teórica e estatística de algoritmos de aprendizado de máquina supervisionado para a classificação do risco de exacerbação asmática (definido pelo rótulo \textit{high\_risk} segundo as diretrizes GINA). Em termos pragmáticos, a "viabilidade computacional" investigada neste estudo refere-se especificamente à capacidade dos algoritmos de obter alto desempenho preditivo (priorizando a Sensibilidade) mantendo uma arquitetura de baixa complexidade paramétrica compatível com restrições de inferência móvel. A principal contribuição científica deste trabalho reside na formulação de uma abordagem de triagem integrada ao ambiente \textit{Afilaxy}, combinando a adaptação das diretrizes clínicas GINA para rotulamento automático e o estudo comparativo de modelos com foco em segurança clínica, estabelecendo os requisitos teóricos para a futura implantação em borda.
+O objetivo geral deste artigo é avaliar a viabilidade teórica e estatística de algoritmos de aprendizado de máquina supervisionado para a classificação do risco de exacerbação asmática (definido pelo rótulo \textit{high\_risk}, inspirado nas diretrizes GINA). Em termos pragmáticos, a ``viabilidade computacional'' investigada neste estudo refere-se especificamente à capacidade dos algoritmos de classificar esse rótulo, com atenção à Sensibilidade, mantendo uma arquitetura de baixa complexidade paramétrica compatível com restrições de inferência móvel. A principal contribuição científica deste trabalho reside na formulação de uma abordagem de triagem integrada ao ambiente \textit{Afilaxy}, combinando a adaptação das diretrizes clínicas GINA para rotulamento automático e o estudo comparativo de modelos com foco em segurança clínica, estabelecendo os requisitos teóricos para a futura implantação em borda.
 
 \section{Referencial Teórico} \label{sec:referencial}
 
@@ -108,7 +105,7 @@ O desenvolvimento de um modelo preditivo para o aplicativo \textit{Afilaxy} exig
 \subsection{Fisiopatologia da Asma, GINA e o Papel dos Dados de Saúde (PGHD)}
 A asma é uma doença inflamatória crônica das vias aéreas inferiores, caracterizada por hiperresponsividade brônquica e limitação variável ao fluxo aéreo, cujos sintomas (sibilância, dispneia e tosse) oscilam frente a gatilhos exógenos, como infecções e variações no Índice de Qualidade do Ar (\textit{Air Quality Index} - AQI) \cite{guarnieri2014, ginasthma2024}. As exacerbações representam o agravamento desse processo. O manejo preconizado pela \textit{Global Initiative for Asthma} (GINA) enfatiza o monitoramento ativo em curtas janelas temporais para estratificar o risco de crises \cite{ginasthma2024}, justificando o uso de ferramentas digitais para automatizar essa detecção.
 
-Nesse cenário, os Dados Gerados por Pacientes (\textit{Patient-Generated Health Data} - PGHD) coletados via saúde móvel (\textit{mHealth}) reconfiguraram o monitoramento clínico. Ao contrário dos registros transversais de Prontuários Eletrônicos (\textit{Electronic Health Records} - EHR), o PGHD capta o cotidiano do indivíduo de forma longitudinal e contínua através de sintomas autorrelatados e telemetria climática passiva (temperatura, umidade e AQI por geolocalização) \cite{demiris2019}. Essa fusão de dados provê o arcabouço informacional necessário para treinar algoritmos preditivos supervisionados \cite{tsang2022}.
+Nesse cenário, os Dados Gerados por Pacientes (\textit{Patient-Generated Health Data} - PGHD) coletados via saúde móvel (\textit{mHealth}) reconfiguraram o monitoramento clínico. Ao contrário dos registros transversais de Prontuários Eletrônicos (\textit{Electronic Health Records} - EHR), o PGHD capta o cotidiano do indivíduo de forma longitudinal, com dados criados ou registrados pelo próprio paciente \cite{demiris2019}. Neste trabalho, consideram-se os sintomas autorrelatados e a telemetria climática passiva (temperatura, umidade e AQI por geolocalização). Essa fusão de dados provê o arcabouço informacional necessário para treinar algoritmos preditivos supervisionados \cite{tsang2022}.
 
 \subsection{Algoritmos de Classificação Supervisionada}
 Para mapear o risco de crises a partir do PGHD, quatro arquiteturas destacam-se pela robustez e eficiência computacional, cobrindo desde vieses lineares interpretáveis até abordagens de comitês (\textit{ensembles}).
@@ -117,19 +114,19 @@ Para mapear o risco de crises a partir do PGHD, quatro arquiteturas destacam-se 
     \setlength{\itemsep}{1pt}
     \setlength{\parskip}{0pt}
     \setlength{\parsep}{0pt}
-    \item[\textbullet~Regressão Logística:] Modelo probabilístico linear que estima a ocorrência de um evento aplicando a função sigmóide sobre uma combinação linear ponderada dos atributos de entrada \cite{hastie2009}. Embora limitada para capturar interações fortemente não lineares sem engenharia prévia de atributos, sua baixa complexidade computacional e alta interpretabilidade tornam-na um \textit{baseline} indispensável no contexto médico.
-    \item[\textbullet~Random Forest:] Método baseado em aprendizado em conjunto (\textit{ensemble learning}) que constrói uma multiplicidade de árvores de decisão independentes durante o treinamento \cite{breiman2001}. O modelo mitiga o sobreajuste (\textit{overfitting}) injetando aleatoriedade na amostragem dos dados via \textit{bagging} e na seleção restrita de atributos \cite{james2021}, consolidando a predição final por votação majoritária.
-    \item[\textbullet~GBM e XGBoost:] Diferente do aprendizado paralelo, as arquiteturas de \textit{boosting} operam sequencialmente. O GBM minimiza a função de perda treinando novas árvores sequenciais \cite{hastie2009}, enquanto o \textit{XGBoost} introduz penalidades de regularização estrutural ($L_1$ e $L_2$) em sua função de custo, prevenindo o sobreajuste. Sua arquitetura paralela em nível de \textit{hardware} otimiza a execução local (\textit{on-device}) no sistema \textit{Afilaxy}.
+    \item[\textbullet~Regressão Logística:] Modelo probabilístico linear que estima a ocorrência de um evento aplicando a função sigmoide sobre uma combinação linear ponderada dos atributos de entrada \cite{hastie2009}. Embora limitada para capturar interações fortemente não lineares sem engenharia prévia de atributos, sua baixa complexidade computacional e alta interpretabilidade tornam-na um \textit{baseline} indispensável no contexto médico.
+    \item[\textbullet~Random Forest:] Método baseado em aprendizado em conjunto (\textit{ensemble learning}) que constrói uma multiplicidade de árvores de decisão independentes durante o treinamento \cite{breiman2001}. O modelo mitiga o sobreajuste (\textit{overfitting}) injetando aleatoriedade na amostragem dos dados via \textit{bagging} e na seleção restrita de atributos \cite{james2021}, consolidando a predição final pela agregação das árvores.
+    \item[\textbullet~GBM e XGBoost:] Diferente do aprendizado paralelo, as arquiteturas de \textit{boosting} operam sequencialmente. O GBM minimiza a função de perda treinando novas árvores sequenciais \cite{hastie2009}, enquanto o \textit{XGBoost} permite incluir penalidades de regularização ($L_1$ e $L_2$) em sua função de custo, para reduzir o sobreajuste. Sua execução local (\textit{on-device}) no \textit{Afilaxy} é uma hipótese não testada neste trabalho (Seção~\ref{subsec:viabilidade}).
 \end{description}
 
 \subsection{Sensibilidade (Recall) como Métrica de Segurança Clínica}
-A validação de modelos aplicados à medicina diagnóstica difere de problemas genéricos onde a acurácia global é priorizada. Em ambientes de saúde digital, o custo clínico de um Falso Negativo (classificar um paciente em risco iminente como estável) sobrepuja drasticamente o impacto de um Falso Positivo, visto que a omissão de um alerta impede uma intervenção preventiva oportuna \cite{altman1994}. Diante dessa assimetria, a Sensibilidade (ou \textit{Recall}) assume o papel de métrica central de desempenho, pois quantifica a proporção exata de casos de risco real que o pipeline computacional detectou com sucesso \cite{altman1994}, garantindo o patamar de segurança mandatório para ferramentas de suporte à decisão.
+A validação de modelos aplicados à medicina diagnóstica difere de problemas genéricos onde a acurácia global é priorizada. Em ambientes de saúde digital, o custo clínico de um Falso Negativo (classificar um paciente em risco iminente como estável) sobrepuja drasticamente o impacto de um Falso Positivo, visto que a omissão de um alerta impede uma intervenção preventiva oportuna. Diante dessa assimetria, a Sensibilidade (ou \textit{Recall}) assume o papel de métrica central de desempenho, pois quantifica a proporção exata de casos de risco real que o pipeline computacional detectou com sucesso \cite{altman1994}.
 
 \section{Trabalhos Relacionados} \label{sec:relacionados}
 
-O monitoramento contínuo da asma via soluções digitais impulsiona soluções de IA focadas no cruzamento de dados clínicos com telemetria ambiental para prever exacerbações. \citeonline{bousquet2017} demonstraram, no estudo piloto MASK, a viabilidade do autorrelato diário de sintomas via aplicativo móvel, embora limitado a heurísticas estáticas. De forma complementar, \citeonline{merchant2016} acoplaram sensores a inaladores de resgate para monitorar em tempo real o uso de medicação de alívio (SABA), observando redução desse uso em um ensaio clínico randomizado.
+O monitoramento contínuo da asma via soluções digitais impulsiona soluções de IA focadas no cruzamento de dados clínicos com telemetria ambiental para prever exacerbações. Em uma condição associada à asma, a rinite alérgica, \nocite{bousquet2017}Bousquet et al. (2017) mostraram, no estudo piloto MASK-rhinitis, que um questionário simples respondido em aplicativo móvel permite distinguir grupos de usuários conforme os sintomas relatados. De forma complementar, \nocite{merchant2016}Merchant et al. (2016) acoplaram sensores a inaladores de resgate para monitorar em tempo real o uso de medicação de alívio (SABA), em um ensaio clínico randomizado no qual esse uso caiu mais entre os pacientes que recebiam retorno do sistema do que no grupo de controle.
 
-Quanto aos modelos classificadores, a revisão clínica de \citeonline{tsang2022} mapeou estudos que aplicaram aprendizado de máquina a dados de saúde móvel para o manejo da asma e constatou o predomínio de técnicas tradicionais de ML, alertando que a maioria dos algoritmos foi desenvolvida em bases pequenas e populações restritas. Já \citeonline{genes2018} descreveram a integração de dados autorrelatados em um aplicativo de asma ao prontuário eletrônico, evidenciando os desafios técnicos de levar PGHD à prática clínica. Neste trabalho, sustenta-se ainda que um modelo embarcado de apoio à decisão deve priorizar alta sensibilidade e manter baixa complexidade estrutural, compatível com a execução local (\textit{on-device AI}). A Tabela~\ref{tab:trabalhos_relacionados} sintetiza o panorama.
+Quanto aos modelos classificadores, a revisão clínica de \nocite{tsang2022}Tsang et al. (2022) mapeou estudos que aplicaram aprendizado de máquina a dados de saúde móvel para o manejo da asma e constatou o predomínio de técnicas tradicionais de ML, alertando que a maioria dos algoritmos foi desenvolvida em bases pequenas e sem validação externa. Já \nocite{genes2018}Genes et al. (2018) descreveram a integração de dados autorrelatados em um aplicativo de asma ao prontuário eletrônico, evidenciando os desafios técnicos de levar PGHD à prática clínica. Neste trabalho, sustenta-se ainda que um modelo embarcado de apoio à decisão deve priorizar alta sensibilidade e manter baixa complexidade estrutural, compatível com a execução local (\textit{on-device AI}). A Tabela~\ref{tab:trabalhos_relacionados} sintetiza o panorama.
 
 \begin{table}[ht!]
 \centering
@@ -137,23 +134,23 @@ Quanto aos modelos classificadores, a revisão clínica de \citeonline{tsang2022
 \caption{Comparativo metodológico dos trabalhos relacionados}
 \label{tab:trabalhos_relacionados}
 \vskip 0.05in
-\begin{tabularx}{\textwidth}{lXXXX}
+\begin{tabularx}{\textwidth}{lYYYY}
 \hline
 \textbf{Autor (Ano)} & \textbf{Técnicas Base} & \textbf{Origem Dados} & \textbf{Variáveis} & \textbf{Foco Principal} \\ \hline
-Bousquet (2017) & Heurísticas Clínicas & App Mobile Ativo & Sintomas diários & Viabilidade do autorrelato \\ \hline
+Bousquet (2017) & Estudo piloto & App Mobile & Sintomas de rinite & Perfis por sintomas autorrelatados \\ \hline
 Merchant (2016) & Ensaio Clínico Randomizado & Sensores em Inaladores & Uso de SABA & Monitoramento de medicação \\ \hline
 Tsang (2022) & Revisão de ML & Estudos de mHealth & Variadas & Panorama de algoritmos \\ \hline
 Genes (2018) & Relato de Caso & App Mobile + Prontuário & Sintomas autorrelatados & Integração de PGHD \\ \hline
 \end{tabularx}
 \vskip 0.05in
-\footnotesize{\textit{Fonte: Elaborada pelos autores (2025).}}
+\footnotesize{\textit{Fonte: Elaborada pelos autores (2026).}}
 \end{table}
 
-Apesar dos avanços na captação de PGHD e no benchmark de classificadores, observa-se na literatura uma lacuna de engenharia: a maioria dos modelos robustos funciona em silos na nuvem, dependendo de conexão constante à internet e ignorando restrições de infraestrutura do smartphone. O diferencial deste trabalho reside no desenvolvimento de uma abordagem embarcada integrada ao sistema real do aplicativo \textit{Afilaxy}. A arquitetura proposta prioriza a Sensibilidade clínica na calibração do XGBoost e tem como objetivo futuro a conversão do modelo para inferência leve na borda (\textit{on-device AI}), sem dependência de servidores; essa conversão não foi implementada nem testada neste trabalho (Seção~\ref{sec:resultados}).
+Apesar dos avanços na captação de PGHD e no benchmark de classificadores, observa-se na literatura uma lacuna de engenharia: a maioria dos modelos robustos funciona em silos na nuvem, dependendo de conexão constante à internet e ignorando restrições de infraestrutura do smartphone. Este trabalho propõe uma abordagem de triagem pensada para futura integração ao aplicativo \textit{Afilaxy}. A arquitetura proposta tem como objetivo futuro a conversão do modelo para inferência leve na borda (\textit{on-device AI}), sem dependência de servidores; essa conversão não foi implementada nem testada neste trabalho (Seção~\ref{subsec:viabilidade}).
 
 \section{Metodologia}
 
-A arquitetura metodológica deste trabalho fundamenta-se na Saúde Digital Preditiva e em \textit{Machine Learning} para modelagem de risco respiratório. O desenho experimental estruturado garante o controle de sobreajuste (\textit{overfitting}) e a robustez estatística frente a dados heterogêneos (Figura~\ref{fig:fluxograma_asma}).\footnote{O pipeline e os scripts estão disponíveis publicamente em: \url{https://github.com/herb-sin/afilaxy-ml}}
+A arquitetura metodológica deste trabalho fundamenta-se na Saúde Digital Preditiva e em \textit{Machine Learning} para modelagem de risco respiratório. A base \textit{proxy} é o \textit{Asthma Disease Dataset} \cite{elkharoua2024}, pública, sintética e distribuída sob a licença CC BY 4.0. O desenho experimental (Figura~\ref{fig:fluxograma_asma}) usa validação cruzada estratificada no treino e um conjunto de teste separado para reduzir o risco de sobreajuste (\textit{overfitting}). Esses cuidados, porém, não impediram o vazamento de rótulo descrito na Seção~\ref{subsec:limitacoes_metodologia}.\footnote{O pipeline, os scripts, o estudo de ablação e a errata estão disponíveis publicamente em: \url{https://github.com/herb-sin/afilaxy-ml}}
 
 \begin{figure}[ht!]
 \centering
@@ -170,8 +167,8 @@ A arquitetura metodológica deste trabalho fundamenta-se na Saúde Digital Predi
 
     % CAMADA 1: INGESTÃO E ENGENHARIA (TOP)
     \node (db1) [database] {\textbf{PGHD} \\ \scriptsize{Diários / Wearables}};
-    \node (p1) [block, right=of db1] {\textbf{1.1 Pré-processamento} \\ \scriptsize{Imputação \& Min-Max}};
-    \node (p2) [block, right=of p1] {\textbf{1.2 Janelamento} \\ \scriptsize{Médias Móveis (7d/14d)}};
+    \node (p1) [block, right=of db1] {{\footnotesize\textbf{1.1 Pré-processamento}} \\ \scriptsize{Imputação \& Min-Max}};
+    \node (p2) [block, right=of p1] {{\footnotesize\textbf{1.2 Janelamento}} \\ \scriptsize{Médias Móveis (7d/14d)}};
     \node (vector) [block, draw=techorange, fill=techorange!15, right=of p2, minimum width=2.2cm, text width=2cm] {\textbf{Vetor} \\ $\mathbf{X_{norm}}$};
 
     \draw[arrow] (db1) -- (p1);
@@ -180,45 +177,45 @@ A arquitetura metodológica deste trabalho fundamenta-se na Saúde Digital Predi
 
     \begin{scope}[on background layer]
         \node (group1) [layer, fit=(db1) (p1) (p2) (vector)] {};
-        \node[anchor=north west, techblue] at (group1.north west) {\textbf{1. Pipeline de Engenharia de Dados}};
+        \node[anchor=south west, inner xsep=0pt, inner ysep=2pt, techblue] at (group1.north west) {\textbf{1. Pipeline de Engenharia de Dados}};
     \end{scope}
 
     % CAMADA 2: MODELAGEM E OTIMIZAÇÃO (MIDDLE)
-    \node (rf_block) [block, below=1.8cm of p1, minimum width=3.5cm, text width=3.3cm] {\textbf{2.1 Modelos de ML} \\ \scriptsize{LR, RF, GBM e XGBoost}};
-    \node (grid_block) [block, right=of rf_block] {\textbf{2.2 Grid Search \& CV} \\ \scriptsize{Otimização ($K=5$)}};
+    \node (rf_block) [block, below=2.1cm of p1, minimum width=3.5cm, text width=3.3cm] {{\footnotesize\textbf{2.1 Modelos de ML}} \\ \scriptsize{LR, RF, GBM e XGBoost}};
+    \node (grid_block) [block, right=of rf_block] {{\footnotesize\textbf{2.2 Grid Search \& CV}} \\ \scriptsize{Otimização ($K=5$)}};
 
-    \draw[thick,->,>=stealth, techorange] (vector.south) -- ++(0,-0.6) -| (rf_block.north);
+    \draw[thick,->,>=stealth, techorange] (vector.south) -- ++(0,-1.1) -| ([xshift=-1cm]rf_block.west) -- (rf_block.west);
     \draw[arrow] (rf_block) -- (grid_block);
 
     \begin{scope}[on background layer]
         \node (group2) [layer, fit=(rf_block) (grid_block)] {};
-        \node[anchor=north west, techblue] at (group2.north west) {\textbf{2. Inteligência Computacional / Classificadores}};
+        \node[anchor=south west, inner xsep=0pt, inner ysep=2pt, techblue] at (group2.north west) {\textbf{2. Inteligência Computacional / Classificadores}};
     \end{scope}
 
     % CAMADA 3: VALIDAÇÃO OPERACIONAL (BOTTOM)
-    \node (val_block) [block, below=1.8cm of rf_block] {\textbf{3.1 Validação K-Fold} \\ \scriptsize{Estratificação ($K=5$)}};
-    \node (metrics_block) [block, right=of val_block] {\textbf{3.2 Avaliação} \\ \scriptsize{Recall \& AUC-ROC}};
-    \node (db2) [database, right=of metrics_block] {\textbf{Métricas} \\ \scriptsize{AUC / F1-Score / ROC}};
+    \node (val_block) [block, below=2.1cm of rf_block] {{\footnotesize\textbf{3.1 Validação K-Fold}} \\ \scriptsize{Estratificação ($K=5$)}};
+    \node (metrics_block) [block, right=of val_block] {{\footnotesize\textbf{3.2 Avaliação}} \\ \scriptsize{Recall \& AUC-ROC}};
+    \node (db2) [database, right=of metrics_block] {\textbf{Métricas} \\ \scriptsize{AUC / ROC / \mbox{F1-Score}}};
 
-    \draw[thick,->,>=stealth, techblue] (grid_block.south) -- ++(0,-0.6) -| (val_block.north);
+    \draw[thick,->,>=stealth, techblue] (grid_block.south) -- ++(0,-0.85) -| ([xshift=-1cm]val_block.west) -- (val_block.west);
     \draw[arrow] (val_block) -- (metrics_block);
     \draw[arrow] (metrics_block) -- (db2);
 
     \begin{scope}[on background layer]
         \node (group3) [layer, fit=(val_block) (metrics_block) (db2)] {};
-        \node[anchor=north west, techblue] at (group3.north west) {\textbf{3. Avaliação Estatística e Diagnóstica}};
+        \node[anchor=south west, inner xsep=0pt, inner ysep=2pt, techblue] at (group3.north west) {\textbf{3. Avaliação Estatística e Diagnóstica}};
     \end{scope}
 
 \end{tikzpicture}
-\caption{Arquitetura de dados ponta a ponta e engenharia de inteligência preditiva para monitoramento da asma crônica.}
+\caption{Arquitetura de dados ponta a ponta proposta para o monitoramento da asma crônica. As etapas de imputação e janelamento (médias móveis de 7 e 14 dias) descrevem o pipeline previsto para os dados do aplicativo e não foram executadas no experimento com a base \textit{proxy} (Seção~\ref{subsec:etapas}).}
 \label{fig:fluxograma_asma}
 \end{figure}
 
 \subsection{Definição do Target e Justificativa Clínica}
 
-A modelagem no \textit{Afilaxy} foca na predição de exacerbações agudas no intervalo entre consultas, e não no diagnóstico de asma. O rótulo original da base (\textit{Diagnosis}) foi descartado para mitigar \textit{data leakage}. Em seu lugar, estruturou-se a variável binária \textit{high\_risk} ($y \in \{0, 1\}$) via engenharia de atributos sobre os sintomas registrados em cada registro (a base é transversal, sem histórico temporal).
+O interesse do \textit{Afilaxy} é o risco de exacerbações agudas no intervalo entre consultas, e não o diagnóstico de asma. Por isso, o rótulo original da base (\textit{Diagnosis}), que indica se a pessoa tem asma, foi descartado. Em seu lugar, estruturou-se a variável binária \textit{high\_risk} ($y \in \{0, 1\}$) via engenharia de atributos sobre os sintomas presentes em cada linha da base, que é transversal e não tem histórico temporal.
 
-A rotulagem baseou-se nas diretrizes da GINA, contabilizando cinco sintomas de \textit{check-ins} diários: chiado (\textit{Wheezing}), falta de ar (\textit{ShortnessOfBreath}), aperto no peito (\textit{ChestTightness}), tosse (\textit{Coughing}) e sintomas noturnos (\textit{NighttimeSymptoms}). O escore ($\text{\textit{symptom\_score}} \in [0, 5]$) mapeia o controle da asma segundo a Equação~(\ref{eq:target}), definindo alto risco a partir de 3 indicadores:
+A rotulagem foi inspirada nos critérios de controle da GINA (Tabela~\ref{tab:gina_criteria}), mas não os reproduz. Em vez dos quatro itens avaliados nas últimas quatro semanas, contabilizaram-se cinco sintomas binários disponíveis na base \textit{proxy}: chiado (\textit{Wheezing}), falta de ar (\textit{ShortnessOfBreath}), aperto no peito (\textit{ChestTightness}), tosse (\textit{Coughing}) e sintomas noturnos (\textit{NighttimeSymptoms}). Por analogia com a faixa ``Não Controlada'' da GINA (3 a 4 itens), o escore ($\text{\textit{symptom\_score}} \in [0, 5]$) define alto risco a partir de 3 sintomas presentes, segundo a Equação~(\ref{eq:target}):
 
 \begin{equation}
 \label{eq:target}
@@ -229,25 +226,25 @@ A rotulagem baseou-se nas diretrizes da GINA, contabilizando cinco sintomas de \
 \end{cases}
 \end{equation}
 
-Após a parametrização nos 2.392 registros da base \textit{proxy}, a distribuição do \textit{target} mostrou-se naturalmente balanceada, dispensando amostragem artificial: a classe \textit{high\_risk} = 1 representa \textbf{58,1\%} (1.390 amostras) e \textit{high\_risk} = 0 representa \textbf{41,9\%} (1.002 amostras). Essa proporção é consistente com a prevalência individual dos sintomas (50\%–60\%) e próxima ao modelo binomial esperado ($57,7\%$). Essa verificação diz respeito apenas ao balanceamento das classes, e não à validade do rótulo como medida de risco de exacerbação.
+Após a parametrização nos 2.392 registros da base \textit{proxy}, a distribuição do \textit{target} mostrou-se naturalmente balanceada, dispensando amostragem artificial: a classe \textit{high\_risk} = 1 representa \textbf{58,1\%} (1.390 amostras) e \textit{high\_risk} = 0 representa \textbf{41,9\%} (1.002 amostras). Essa proporção é consistente com a prevalência individual dos sintomas (50\%–60\%) e próxima ao valor esperado em um modelo binomial ($57{,}7\%$, com $p = 0{,}541$, a prevalência média dos cinco sintomas). Essa verificação diz respeito apenas ao balanceamento das classes, e não à validade do rótulo como medida de risco de exacerbação.
 
 
-\subsection{Descrição Detalhada das Etapas Experimentais}
-A execução experimental da metodologia proposta é estruturada em quatro etapas encadeadas, que englobam desde a estruturação e pré-processamento dos dados brutos até a otimização de hiperparâmetros e validação estatística dos classificadores, conforme detalhado a seguir. As Etapas 1 e 2 descrevem o pipeline proposto para os dados do aplicativo. No experimento deste artigo, feito com a base \textit{proxy} transversal e sem valores ausentes, não houve imputação, janelas temporais nem dados climáticos: foram usadas as 11 colunas da base, com normalização Min-Max, e as 4 variáveis sintéticas descritas na Seção~\ref{sec:resultados}.
+\subsection{Descrição Detalhada das Etapas Experimentais} \label{subsec:etapas}
+A execução experimental da metodologia proposta é estruturada em quatro etapas encadeadas, que englobam desde a estruturação e pré-processamento dos dados brutos até a otimização de hiperparâmetros e validação estatística dos classificadores, conforme detalhado a seguir. As Etapas 1 e 2 descrevem o pipeline proposto para os dados do aplicativo. No experimento deste artigo, feito com a base \textit{proxy} transversal e sem valores ausentes, não houve imputação, janelas temporais nem dados climáticos: foram usadas 11 das 29 colunas da base, escolhidas sem critério formal de seleção, com normalização Min-Max, e 4 variáveis sintéticas (Seção~\ref{sec:resultados}).
 
 \subsubsection{Etapa 1: Ingestão e Tratamento de Dados}
 A proposta inicia-se com a coleta e agregação de dados de saúde gerados por pacientes (PGHD - \textit{Patient-Generated Health Data}) em conformidade teórica com a perspectiva de Demiris et al. (2019). O referencial metodológico para o pré-processamento segue as diretrizes de integridade de dados biológicos e de telemetria digital:
 \begin{itemize}
     \item \textbf{Tratamento de Omissões e Ruídos:} Registros nulos provenientes de falhas de sincronização de dispositivos vestíveis ou lapsos de preenchimento de diários digitais são tratados via imputação baseada na mediana móvel do paciente para variáveis contínuas, ou pela moda local para variáveis categóricas, prevenindo vieses de exclusão.
-    \item \textbf{Normalização:} Para garantir a estabilidade computacional e a convergência dos algoritmos, aplica-se a transformação de escala linear Min-Max. Este procedimento realiza o mapeamento dos atributos numéricos originais uniformemente dentro do intervalo centrado entre zero e um, neutralizando disparidades de magnitude entre diferentes unidades de medida sem distorcer a dispersão dos dados.
+    \item \textbf{Normalização:} Para garantir a estabilidade computacional e a convergência dos algoritmos, aplica-se a transformação de escala linear Min-Max. Este procedimento realiza o mapeamento dos atributos numéricos originais no intervalo entre zero e um, neutralizando disparidades de magnitude entre diferentes unidades de medida sem distorcer a dispersão dos dados.
 \end{itemize}
 
 \subsubsection{Etapa 2: Engenharia de Atributos (\textit{Feature Engineering})}
 Para capacitar os classificadores a capturarem a dinâmica das exacerbações de asma, a base de dados bruta é transformada através da extração de três grupos de atributos preditivos:
 \begin{enumerate}
-    \item \textbf{Janelas Temporais de Sintomas e Função Pulmonar:} Estruturação de variáveis agregadas (médias e desvios padrões móveis de 7 e 14 dias) a partir do score de sintomas diários relatados e dos parâmetros espirométricos dinâmicos de Volume Expiratório Forçado ($FEV_1$) e Capacidade Vital Forçada ($FVC$), permitindo mapear declínios funcionais graduais à luz das recomendações globais da GINA \cite{ginasthma2024}.
-    \item \textbf{Variáveis Ambientais Exógenas:} Alinhamento georreferenciado de dados macroclimáticos (temperatura, umidade relativa do ar) e níveis de poluentes particulados ($PM_{2.5}$ e $PM_{10}$)\footnote{Na versão v2.3.1 do app, apenas o índice AQI composto é armazenado no banco de dados. Embora as concentrações individuais de $PM_{2.5}$ e $PM_{10}$ sejam consultadas via API da WAQI, elas não são persistidas no histórico do paciente, exigindo um ajuste de modelo de dados antes do retreinamento.}, fundamentando-se na evidência clínica estabelecida por Guarnieri e Balmes (2014) sobre o impacto da poluição na hiperresponsividade brônquica.
-    \item \textbf{Variabilidade de Variáveis Fisiológicas e do Ecossistema Mobile:} Mapeamento do desvio padrão móvel da frequência cardíaca, saturação de oxigênio ($SpO_2$) e padrões de eficiência do sono. Embora a arquitetura do aplicativo Afilaxy esteja preparada via estruturas (\textit{scaffolds}) no HealthConnect e HealthKit para integrar tais módulos, eles permanecem inativos na versão v2.3.1 (retornando nulo no modelo de dados). Por essa razão, e pela ausência desses vetores na base proxy laboratorial, essas variáveis foram omitidas do treinamento do classificador final.
+    \item \textbf{Janelas Temporais de Sintomas e Função Pulmonar:} Estruturação de variáveis agregadas (médias e desvios padrão móveis de 7 e 14 dias) a partir do score de sintomas diários relatados e dos parâmetros espirométricos dinâmicos de Volume Expiratório Forçado (\textit{FEV}$_1$) e Capacidade Vital Forçada (\textit{FVC}), permitindo mapear declínios funcionais graduais à luz das recomendações globais da GINA \cite{ginasthma2024}.
+    \item \textbf{Variáveis Ambientais Exógenas:} Alinhamento georreferenciado de dados macroclimáticos (temperatura, umidade relativa do ar) e níveis de poluentes particulados (PM$_{2{,}5}$ e PM$_{10}$)\footnote{Na versão v2.3.1 do app, apenas o índice AQI composto é armazenado no banco de dados. Embora as concentrações individuais de PM$_{2{,}5}$ e PM$_{10}$ sejam consultadas via API da WAQI, elas não são persistidas no histórico do paciente, exigindo um ajuste de modelo de dados antes do retreinamento.}, fundamentando-se na evidência clínica estabelecida por Guarnieri e Balmes (2014) sobre o papel da poluição nas exacerbações de asma.
+    \item \textbf{Variabilidade de Variáveis Fisiológicas e do Ecossistema Mobile:} Mapeamento do desvio padrão móvel da frequência cardíaca, saturação de oxigênio (\textit{SpO}$_2$) e padrões de eficiência do sono. Embora a arquitetura do aplicativo Afilaxy esteja preparada via estruturas (\textit{scaffolds}) no HealthConnect e HealthKit para integrar tais módulos, eles permanecem inativos na versão v2.3.1 (retornando nulo no modelo de dados). Por essa razão, e pela ausência desses vetores na base \textit{proxy}, essas variáveis foram omitidas do treinamento do classificador final.
 \end{enumerate}
 
 \subsubsection{Etapa 3: Modelagem Preditiva e Otimização}
@@ -256,32 +253,34 @@ O núcleo de inteligência computacional foi estruturado a partir de uma abordag
 
 Para extrair o teto de desempenho e garantir uma comparação equitativa, as arquiteturas foram submetidas a um processo de busca exaustiva em grade (\textit{Grid Search}) integrado a um esquema de validação cruzada estratificada ($K=5$) restrito ao subconjunto de treinamento. O espaço de busca multidimensional concentrou-se nos parâmetros estruturais mais críticos de cada modelo:
 \begin{itemize}
-    \item \textbf{Regressão Logística:} Força da regularização inversa ($C \in \{0.01, 0.1, 1.0, 10.0\}$);
-    \item \textbf{Modelos baseados em Árvores (RF, GBM e XGBoost):} Volume do comitê ($n\_estimators \in \{50, 100, 200\}$) e profundidade máxima das ramificações ($max\_depth \in \{3, 5, 7\}$);
-    \item \textbf{Algoritmos de Boosting (GBM e XGBoost):} Fator de encolhimento ou taxa de aprendizado ($learning\_rate \in \{0.01, 0.05, 0.1, 0.2\}$).
+    \item \textbf{Regressão Logística:} Força da regularização inversa ($C \in \{0{,}01;\ 0{,}1;\ 1;\ 10\}$);
+    \item \textbf{Modelos baseados em Árvores (RF, GBM e XGBoost):} Volume do comitê (\textit{n\_estimators} $\in \{50;\ 100;\ 200\}$) e profundidade máxima das ramificações (\textit{max\_depth} $\in \{3;\ 5;\ 7\}$);
+    \item \textbf{Algoritmos de Boosting (GBM e XGBoost):} Fator de encolhimento ou taxa de aprendizado (\textit{learning\_rate} $\in \{0{,}01;\ 0{,}05;\ 0{,}1;\ 0{,}2\}$).
 \end{itemize}
 
-Os hiperparâmetros ótimos selecionados automaticamente em cada partição foram consolidados nos artefatos finais para a etapa subsequente de validação estatística e diagnóstica.
+Para cada modelo, foi selecionada a combinação de hiperparâmetros com a maior AUC média nas cinco partições. O modelo foi então reajustado em todo o conjunto de treino e avaliado no conjunto de teste.
 
 \subsubsection{Etapa 4: Avaliação de Desempenho e Validação Estatística}
-Para mitigar o risco de estimativas excessivamente otimistas e garantir a generalização do modelo para novos indivíduos, adotou-se um protocolo de validação cruzada estratificada em 5 partições ($K=5$) no conjunto de treino, seguido pela avaliação final em um conjunto de testes independente contendo 20\% dos registros totais. Devido à reestruturação da variável resposta fundamentada nas diretrizes GINA, que resultou em uma distribuição equilibrada de classes ($58,1\%$ alto risco versus $41,9\%$ baixo risco), o pipeline dispensou a aplicação de algoritmos de amostragem artificial como o SMOTE.
+Para reduzir o risco de estimativas otimistas, adotou-se um protocolo de validação cruzada estratificada em 5 partições ($K=5$) no conjunto de treino, seguido pela avaliação final em um conjunto de teste separado, com 20\% dos registros. Como a base é sintética e transversal, essa divisão não permite afirmar que o modelo generaliza para pacientes reais. Devido à reestruturação da variável resposta, inspirada nas diretrizes GINA, que resultou em uma distribuição equilibrada de classes ($58{,}1\%$ alto risco versus $41{,}9\%$ baixo risco), o pipeline dispensou a aplicação de algoritmos de amostragem artificial como o SMOTE.
 
-O desempenho preditivo da arquitetura foi quantificado analiticamente a partir da matriz de confusão, fundamentando-se nos conceitos de validação de testes diagnósticos descritos por Altman e Bland (1994). O comportamento do classificador final foi verificado por meio da extração da Sensibilidade (\textit{Recall}), Especificidade, Valor Preditivo Positivo (VPP), Valor Preditivo Negativo (VPN) e a Área Sob a Curva ROC (AUC-ROC), assegurando o equilíbrio ideal entre a segurança clínica do usuário e a especificidade operacional do aplicativo.
+O desempenho preditivo da arquitetura foi quantificado analiticamente a partir da matriz de confusão, fundamentando-se nos conceitos de validação de testes diagnósticos descritos por Altman e Bland (1994). O comportamento dos classificadores foi verificado pela Sensibilidade (\textit{Recall}), Especificidade, Precisão, \textit{F1-Score} e Área Sob a Curva ROC (AUC-ROC). As três primeiras permitem pesar a segurança clínica (falsos negativos) contra o custo de alertas desnecessários (falsos positivos).
 
 \subsection{Formulação da Tarefa Preditiva e Limitações Metodológicas} \label{subsec:limitacoes_metodologia}
 É importante pontuar que a formulação experimental adotada neste trabalho configura uma \textit{classificação de estado/triagem de risco corrente} baseada na presença de sintomas ativos e variáveis exógenas simultâneas, e não uma \textit{predição temporal antecipada} com janela de horizonte futuro delimitada (ex.: prever uma crise com $N$ dias de antecedência). 
 
-Adicionalmente, como o rótulo $high\_risk$ é derivado das diretrizes GINA aplicando regras sobre os sintomas autorrelatados ($Wheezing$, $ShortnessOfBreath$, etc.), esses indicadores foram \textbf{excluídos} da matriz de atributos $X$ para prevenir vazamento direto de dados (\textit{data leakage}). A exclusão, porém, foi insuficiente: três variáveis sintéticas reintroduziram essa informação no modelo. $riskScore$ e $hadCrisisToday$ foram calculadas a partir da soma de sintomas que define o rótulo, e $emergencyCount$ foi sorteada com probabilidade que depende diretamente de $high\_risk$. Um estudo de ablação posterior à publicação mostrou que esse vazamento explica a totalidade do desempenho: sem essas três variáveis, a AUC de todos os modelos cai para cerca de 0,50, equivalente ao acaso (ver a nota de correção). Os resultados das seções seguintes devem, portanto, ser lidos como demonstração do pipeline, e não como evidência de capacidade preditiva.
+Adicionalmente, como o rótulo \textit{high\_risk} é derivado de uma regra inspirada nas diretrizes GINA, aplicada aos sintomas autorrelatados (\textit{Wheezing}, \textit{ShortnessOfBreath}, etc.), esses indicadores foram \textbf{excluídos} da matriz de atributos $X$ para prevenir vazamento direto de dados (\textit{data leakage}). A exclusão, porém, foi insuficiente: três variáveis sintéticas reintroduziram essa informação no modelo. \textit{riskScore} combina a soma de sintomas que define o rótulo (peso de 35\%) com poluição (30\%), déficit de \textit{FEV}$_1$ (20\%) e pólen (15\%), mais um ruído aleatório; \textit{hadCrisisToday} foi sorteada com probabilidade calculada a partir dessa soma e do \textit{riskScore}; e \textit{emergencyCount} foi sorteada com probabilidade que depende diretamente de \textit{high\_risk}. Um estudo de ablação posterior à publicação mostrou que esse vazamento explica a totalidade do desempenho: sem essas três variáveis, a AUC de todos os modelos cai para cerca de 0,50, equivalente ao acaso. Os resultados das seções seguintes devem, portanto, ser lidos como demonstração do pipeline, e não como evidência de capacidade preditiva.
+
+Há ainda duas limitações da base. Primeiro, apenas 124 dos 2.392 registros (5,2\%) têm diagnóstico de asma (\textit{Diagnosis} = 1). O rótulo foi, portanto, calculado em uma população majoritariamente sem asma, e não mede risco de exacerbação em pessoas com a doença. Segundo, um sexto sintoma da base, \textit{ExerciseInduced} (sintomas induzidos por exercício), permaneceu em $X$, embora se aproxime do item 4 da Tabela~\ref{tab:gina_criteria}. Sua retirada não altera o resultado: a AUC média do XGBoost em 30 dobras é 0,925 com ou sem ele.
 
 \section{Resultados e Discussão} \label{sec:resultados}
 
-A análise descritiva da base \textit{proxy} (2.392 registros, 15 variáveis) abrange: 5 atributos clínico-demográficos (idade de 5–80 anos, gênero, etnia, tabagismo e IMC de 15,0–40,0 kg/m²); 2 espirométricos ($FEV_1 \approx 2,54$ L/s e $FVC \approx 3,00$ L/s); 4 ambientais/comportamentais (poluição, pólen, poeira e atividade física); e 4 variáveis sintéticas que emulam dados do \textit{Afilaxy} (\textit{riskScore}, crise prévia, inalador de resgate e acionamentos de emergência), três delas geradas a partir do rótulo (Seção~\ref{subsec:limitacoes_metodologia}). Para evitar \textit{data leakage}, os 5 sintomas ativos foram excluídos da matriz $X$ (Seção~\ref{subsec:limitacoes_metodologia}). Essa estrutura multifatorial simula o sistema heterogêneo do aplicativo para a modelagem da estabilidade clínica.
+A matriz de atributos (2.392 registros, 15 variáveis) abrange: 5 atributos clínico-demográficos (idade de 5 a 79 anos, gênero, etnia, tabagismo e IMC de 15,0 a 40,0 kg/m²); 2 espirométricos, com médias de 2,55 L (\textit{FEV}$_1$) e 3,74 L (\textit{FVC}); 3 ambientais (poluição, pólen e poeira); 1 sintoma induzido por exercício (\textit{ExerciseInduced}); e 4 variáveis sintéticas que emulam dados do \textit{Afilaxy}: \textit{riskScore}, crise no dia (\textit{hadCrisisToday}), inalador de resgate (\textit{hasRescueInhaler}) e acionamentos de emergência (\textit{emergencyCount}). Dessas quatro, todas menos \textit{hasRescueInhaler} foram geradas a partir do rótulo ou da soma de sintomas que o define (Seção~\ref{subsec:limitacoes_metodologia}). Os 5 sintomas que compõem o escore foram excluídos da matriz $X$.
 
 \subsection{Análise do Desempenho Global dos Classificadores}
 
-Os algoritmos foram avaliados em um conjunto de testes independente com 20\% da base original. A reestruturação do \textit{target} via diretrizes GINA resultou em uma distribuição equilibrada para o aprendizado supervisionado, sem a necessidade de amostragem artificial.
+Os algoritmos foram avaliados em um conjunto de teste separado, com 20\% da base original. A definição do \textit{target} pela regra de contagem de sintomas resultou em uma distribuição equilibrada para o aprendizado supervisionado, sem a necessidade de amostragem artificial.
 
-A otimização via \textit{Grid Search} com validação cruzada no treino definiu os hiperparâmetros do modelo \textit{XGBoost}: taxa de aprendizado (\textit{learning\_rate}) de $0,20$, profundidade máxima (\textit{max\_depth}) igual a $3$ e $100$ estimadores ($n\_estimators=100$). A profundidade rasa atuou como regularizador estrutural, reduzindo o risco de sobreajuste nos dados transversais e favorecendo a capacidade de generalização do classificador.
+A otimização via \textit{Grid Search} com validação cruzada no treino definiu os hiperparâmetros do modelo \textit{XGBoost}: taxa de aprendizado (\textit{learning\_rate}) de $0{,}20$, profundidade máxima (\textit{max\_depth}) igual a $3$ e $100$ estimadores (\textit{n\_estimators} = 100). A profundidade rasa atuou como regularizador estrutural, reduzindo o risco de sobreajuste nos dados transversais. A taxa de aprendizado e a profundidade ficaram no limite da grade, o que sugere um espaço de busca estreito. A busca não foi ampliada porque o ajuste fino não corrigiria o vazamento de rótulo.
 
 A Tabela~\ref{tab:metricas_finais} consolida as métricas obtidas por cada arquitetura na fase de avaliação.
 
@@ -291,24 +290,27 @@ A Tabela~\ref{tab:metricas_finais} consolida as métricas obtidas por cada arqui
 \caption{Desempenho Comparativo dos Modelos no Conjunto de Teste}
 \label{tab:metricas_finais}
 \vskip 0.1in
-\begin{tabularx}{\textwidth}{lXXXX}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc}
 \hline
-\textbf{Modelo} & \textbf{Média CV (AUC)} & \textbf{AUC (Teste)} & \textbf{Sensibilidade (Recall)} & \textbf{F1-Score} \\ \hline
-Regressão Logística & 0,942 & \textbf{0,933} & 0,867 & \textbf{0,870} \\ \hline
-Random Forest       & 0,862 & 0,881 & \textbf{0,899} & 0,843 \\ \hline
-Gradient Boosting   & 0,921 & 0,910 & 0,860 & 0,854 \\ \hline
-\textbf{XGBoost}    & \textbf{0,922} & 0,913 & 0,867 & 0,859 \\ \hline
-\end{tabularx}
+\textbf{Modelo} & \textbf{AUC (CV)} & \textbf{AUC (Teste)} & \textbf{Recall} & \textbf{Especif.} & \textbf{Precisão} & \textbf{F1-Score} \\ \hline
+Regressão Logística & \textbf{0,942} & \textbf{0,933} & 0,867 & \textbf{0,826} & \textbf{0,873} & \textbf{0,870} \\ \hline
+Random Forest       & 0,862 & 0,881 & \textbf{0,899} & 0,677 & 0,794 & 0,843 \\ \hline
+Gradient Boosting   & 0,921 & 0,910 & 0,860 & 0,786 & 0,848 & 0,854 \\ \hline
+XGBoost             & 0,922 & 0,913 & 0,867 & 0,791 & 0,852 & 0,859 \\ \hline
+\end{tabular*}
 \vskip 0.05in
-\footnotesize{\textit{Fonte: Dados extraídos dos experimentos computacionais (2025).}}
+\footnotesize{\textit{AUC (CV): média na validação cruzada. Especif.: especificidade. Limiar de 0,50. Fonte: Dados extraídos dos experimentos computacionais (2026).}}
 \end{table}
 
-Os dados demonstram que os modelos de \textit{boosting} (XGBoost e Gradient Boosting) e a Regressão Logística operaram em faixa competitiva, com AUC entre $0{,}910$ e $0{,}933$ no conjunto de teste. A Regressão Logística obteve a maior AUC individual ($0{,}933$) e o maior $F1\text{-}Score$ ($0{,}870$), enquanto o Random Forest registrou o maior Recall ($0{,}899$). O XGBoost ($\text{AUC}=0{,}913$; $F1=0{,}859$) apresentou desempenho competitivo com os demais modelos de boosting. Na ausência de testes estatísticos de hipótese formais (como Wilcoxon ou teste $t$ pareado nas dobras da validação cruzada), não se deve inferir superioridade estatística estrita de uma arquitetura sobre a outra. O estudo de ablação posterior à publicação, com teste de Wilcoxon pareado em 30 dobras (validação cruzada de 10 dobras repetida 3 vezes), indicou AUC maior para a Regressão Logística do que para o XGBoost (diferença média de 0,015), resultado que deve ser lido como indicativo, pois as dobras não são independentes. O XGBoost foi tomado como modelo de referência nas análises seguintes em razão de suas propriedades de regularização estrutural ($L_1$ e $L_2$) e compatibilidade com inferência em borda (\textit{on-device AI}), aspectos críticos no sistema \textit{Afilaxy}.
+A Regressão Logística e os dois modelos de \textit{boosting} tiveram AUC entre $0{,}910$ e $0{,}933$ no conjunto de teste. A Regressão Logística obteve os maiores valores de AUC ($0{,}933$), \textit{F1-Score} ($0{,}870$), Precisão ($0{,}873$) e Especificidade ($0{,}826$), enquanto o Random Forest registrou o maior Recall ($0{,}899$), com a menor Especificidade ($0{,}677$). O XGBoost teve o mesmo Recall da Regressão Logística ($0{,}867$) e desempenho próximo ao do Gradient Boosting. O artigo original não trazia testes estatísticos. No estudo de ablação posterior à publicação, o teste de Wilcoxon pareado em 30 dobras (validação cruzada de 10 dobras repetida 3 vezes) indicou AUC maior para a Regressão Logística do que para o XGBoost (diferença média de 0,015), resultado que deve ser lido como indicativo, pois as dobras não são independentes.
+
+O XGBoost foi mantido como modelo de referência nas análises seguintes por continuidade com a versão original do artigo, e não por ter desempenho superior. Ele usou a regularização padrão da biblioteca ($L_2$ com peso 1 e sem $L_1$), que não foi ajustada na busca em grade.
 
 \subsection{A Métrica de Sensibilidade como Critério de Segurança Clínica}
-Sob a ótica de segurança em saúde digital, onde a omissão de um alerta preventivo pode levar ao agravamento do quadro respiratório, o modelo \textit{Random Forest} obteve o maior Recall no limiar padrão (\textbf{89,9\%}), enquanto XGBoost e Regressão Logística alcançaram \textbf{86,7\%}. Com ajuste do limiar de decisão (Seção~\ref{subsec:threshold}), o Recall do XGBoost pode ser elevado para \textbf{89,2\%}.
+Sob a ótica de segurança em saúde digital, onde a omissão de um alerta preventivo pode levar ao agravamento do quadro respiratório, o modelo \textit{Random Forest} obteve o maior Recall no limiar padrão (\textbf{89,9\%}), enquanto XGBoost e Regressão Logística alcançaram \textbf{86,7\%}. Com ajuste do limiar de decisão (Seção~\ref{subsec:threshold}), o Recall do XGBoost sobe para \textbf{89,2\%}, ainda abaixo do obtido pelo Random Forest no limiar padrão.
 
-Essa taxa não representa capacidade real de detecção, pois decorre do vazamento descrito na Seção~\ref{subsec:limitacoes_metodologia} e de um limiar escolhido no conjunto de teste. Ainda assim, é indispensável reconhecer a relevância clínica da margem de erro remanescente: um \textit{Recall} de $89,2\%$ implica que \textbf{10,8\% dos indivíduos em situação de alto risco não foram identificados pelo modelo} (falsos negativos). Em uma coorte em produção, essa taxa representa pacientes vulneráveis sem o devido alerta. Mesmo um modelo com desempenho real não substituiria o acompanhamento médico nem garantiria a eliminação de crises.
+Essa taxa não representa capacidade real de detecção, pois decorre do vazamento descrito na Seção~\ref{subsec:limitacoes_metodologia} e de um limiar escolhido no conjunto de teste. Ainda assim, é indispensável reconhecer a relevância clínica da margem de erro remanescente: um \textit{Recall} de $89{,}2\%$ implica que \textbf{10,8\% dos indivíduos em situação de alto risco não foram identificados pelo modelo} (falsos negativos). Em uma coorte em produção, essa taxa representa pacientes vulneráveis sem o devido alerta. Mesmo um modelo com desempenho real não substituiria o acompanhamento médico nem garantiria a eliminação de crises.
 
 \subsection{Impacto da Otimização do Limiar de Decisão} \label{subsec:threshold}
 
@@ -321,10 +323,10 @@ A Figura~\ref{fig:threshold_plot} ilustra o comportamento dinâmico das métrica
 \caption{Comportamento das Métricas de Validação em Função do Limiar de Decisão}
 \label{fig:threshold_plot}
 \vskip 0.05in
-\footnotesize{\textit{Fonte: Gráfico extraído do pipeline de calibração do experimento (2025).}}
+\footnotesize{\textit{Fonte: Gráfico extraído do pipeline de calibração do experimento (2026).}}
 \end{figure}
 
-Para o sistema \textit{Afilaxy}, o ponto de operação padrão em $0,50$ foi substituído pela calibração do limiar em \textbf{0,466} (sinalizado pela linha tracejada), elevando o \textit{Recall} para \textbf{89,2\%}. O limiar foi calibrado para maximizar o F1-Score, o que elevou o Recall sem degradar a precisão de forma proporcional — um compromisso alinhado ao princípio de precaução clínica, que prioriza a captura de exacerbações mesmo ao custo de um pequeno número adicional de falsos positivos. Ressalva: o limiar foi escolhido no próprio conjunto de teste, o que torna essa estimativa de \textit{Recall} otimista. O procedimento correto é calibrar o limiar apenas com dados de treino (por exemplo, com predições fora da dobra) e só então aplicá-lo ao teste.
+Nesta análise, o ponto de operação padrão de $0{,}50$ foi substituído pelo limiar de \textbf{0,466} (linha tracejada), o que maximiza o F1-Score. O \textit{Recall} do XGBoost subiu de 86,7\% para \textbf{89,2\%} (7 casos de alto risco a mais), com 2 falsos positivos adicionais. Esse critério equilibra Precisão e \textit{Recall}, e não prioriza a Sensibilidade: um uso clínico exigiria fixar antes a Sensibilidade mínima aceitável. Além disso, o limiar foi escolhido no próprio conjunto de teste, o que torna essa estimativa de \textit{Recall} otimista. O procedimento correto é calibrar o limiar apenas com dados de treino (por exemplo, com predições fora da dobra) e só então aplicá-lo ao teste.
 
 \subsection{Análise de Relevância dos Atributos} \label{subsec:importancia}
 
@@ -334,31 +336,33 @@ Para conferir interpretabilidade ao modelo de referência, extraiu-se a importâ
 \centering
 \includegraphics[width=0.85\textwidth]{figura3_feature_importance.png}
 \vskip 0.05in
-\caption{Importância dos Atributos no XGBoost (\textit{Dataset Proxy}). Os valores são de ganho relativo; o rótulo ``F-Score Weight'' no eixo está incorreto.}
+\caption{Importância dos atributos no XGBoost (\textit{dataset proxy}), medida pelo ganho relativo médio.}
 \label{fig:feature_importance}
 \vskip 0.05in
-\footnotesize{\textit{Fonte: Dados do experimento (2025).}}
+\footnotesize{\textit{Fonte: Dados do experimento (2026).}}
 \end{figure}
 
 Essa distribuição reflete a capacidade discriminativa no dataset, \textbf{sem implicar causalidade direta ou mecanismos fisiopatológicos}.
 
-A variável sintética \textit{emergencyCount}, que emula acionamentos do botão de emergência do app mas foi sorteada com probabilidade dependente do próprio rótulo, emergiu como o atributo de maior peso (25,8\%). Em seguida vêm \textit{riskScore} (18,0\%), escore sintético calculado a partir da soma de sintomas que define o rótulo, e \textit{PollutionExposure} (12,3\%). Os indicadores $FEV_1$ (7,1\%) e $PollenExposure$ (6,4\%) completam os cinco atributos mais relevantes. O predomínio de variáveis derivadas do rótulo \textbf{não indica compatibilidade com o conhecimento clínico}: é a assinatura do vazamento descrito na Seção~\ref{subsec:limitacoes_metodologia}, confirmado pelo estudo de ablação.
+A variável sintética \textit{emergencyCount}, que emula acionamentos do botão de emergência do app mas foi sorteada com probabilidade dependente do próprio rótulo, emergiu como o atributo de maior peso (25,8\%). Em seguida vêm \textit{riskScore} (18,0\%), escore sintético que inclui a soma de sintomas que define o rótulo, e \textit{PollutionExposure} (12,3\%). Os indicadores \textit{FEV}$_1$ (7,1\%) e \textit{PollenExposure} (6,4\%) completam os cinco atributos mais relevantes.
 
-\subsection{Discussão de Viabilidade Técnica e Implantação no App Real}
+Esse resultado \textbf{não indica compatibilidade com o conhecimento clínico}: os cinco atributos refletem o vazamento descrito na Seção~\ref{subsec:limitacoes_metodologia}. Poluição, \textit{FEV}$_1$ e pólen são justamente os outros componentes do \textit{riskScore}, na mesma ordem de seus pesos, e permitem ao modelo descontar essa parte do escore e recuperar a soma de sintomas. Na validação cruzada em 30 dobras, o XGBoost treinado só com essas três variáveis tem AUC média de 0,496, equivalente ao acaso; só com o \textit{riskScore}, 0,765; com as quatro juntas, 0,919, próxima da obtida com as 15 variáveis (0,925).
+
+\subsection{Discussão de Viabilidade Técnica e Implantação no App Real} \label{subsec:viabilidade}
 A avaliação do modelo provê diretrizes para o desenvolvimento contínuo do aplicativo \textbf{Afilaxy}:
 
 \begin{itemize}
     \item \textbf{Relação com o Motor Heurístico:} Este trabalho não comparou os modelos com o escore heurístico atual do aplicativo. A substituição das regras fixas por um modelo aprendido só se justifica após validação em dados reais com desfechos observados.
     \item \textbf{Uso de Dados Proxy e Necessidade de Validação Longitudinal:} É indispensável reforçar que os resultados numéricos foram obtidos em uma base sintética e transversal (\textit{Asthma Disease Dataset}). Em produção real, o sistema enfrentará séries temporais ruidosas, falhas de preenchimento por parte do usuário e ausência de atributos demográficos e clínicos basais (como idade, IMC e histórico de tabagismo, que atualmente não são coletados pelo perfil de usuário do app), exigindo novos testes em dados longitudinais nativos.
-    \item \textbf{Hipótese de Inferência na Borda (On-Device AI):} A conversão do modelo para \textit{.tflite} ou \textit{.mlmodel} fundamenta a viabilidade de execução local, mas essa integração não está implementada na v2.3.1. Além disso, a computação das janelas de 7 e 14 dias exige um pipeline local (ou Cloud Function) para agregar o histórico do Firestore. Salienta-se que \textbf{não foram realizados testes empíricos de bateria, latência, RAM ou tamanho de arquivo}, sendo essa validação um trabalho futuro indispensável.
-    \item \textbf{Dependência de Hardware para Parâmetros Espirométricos:} A utilização das variáveis de função pulmonar ($FEV_1$ e $FVC$) no modelo pressupõe a integração com espirômetros portáteis certificados via Bluetooth. Esta barreira de hardware deve ser considerada no roadmap de implantação do solução.
+    \item \textbf{Hipótese de Inferência na Borda (On-Device AI):} A execução local dependeria da conversão do modelo para \textit{.tflite} ou \textit{.mlmodel}, que não foi feita nem está integrada à v2.3.1. Além disso, a computação das janelas de 7 e 14 dias exige um pipeline local (ou Cloud Function) para agregar o histórico do Firestore. Salienta-se que \textbf{não foram realizados testes empíricos de bateria, latência, RAM ou tamanho de arquivo}, sendo essa validação um trabalho futuro indispensável.
+    \item \textbf{Dependência de Hardware para Parâmetros Espirométricos:} A utilização das variáveis de função pulmonar (\textit{FEV}$_1$ e \textit{FVC}) no modelo pressupõe a integração com espirômetros portáteis certificados via Bluetooth. Esta barreira de hardware deve ser considerada no roadmap de implantação da solução.
 \end{itemize}
 
 \section{Conclusão} \label{sec:conclusao}
 
 Este trabalho apresentou uma prova de conceito para triagem inteligente do risco de exacerbação asmática no aplicativo \textit{Afilaxy}. O modelo \textit{XGBoost} alcançou AUC de 91,3\% e Sensibilidade de 89,2\% em dados sintéticos, mas um estudo de ablação posterior à publicação mostrou que esse desempenho decorre de variáveis sintéticas geradas a partir do rótulo: sem elas, todos os modelos ficam no nível do acaso. O trabalho deve ser lido como demonstração do pipeline metodológico, e não como evidência de capacidade preditiva.
 
-Como limitações, destacam-se o viés do \textit{dataset proxy} transversal, o vazamento de rótulo introduzido pelas variáveis sintéticas, a escolha do limiar no conjunto de teste e a ausência de testes de desempenho em hardware móvel. Destaca-se que o \textit{Afilaxy} possui arquitetura para integrar 7 variáveis adicionais (como frequência cardíaca e $SpO_2$ via HealthConnect/HealthKit), atualmente pendentes de ativação nativa. Trabalhos futuros devem focar no retreinamento dos modelos com dados longitudinais reais, testes de significância estatística, modelagem temporal preditiva e \textit{benchmarking} empírico de latência e consumo energético da inferência \textit{on-device}.
+Como limitações, destacam-se o \textit{dataset proxy} sintético e transversal, em que apenas 5,2\% dos registros têm diagnóstico de asma, o vazamento de rótulo introduzido pelas variáveis sintéticas, a escolha do limiar no conjunto de teste e a ausência de testes de desempenho em hardware móvel. O \textit{Afilaxy} tem estrutura para integrar dados de dispositivos vestíveis (como frequência cardíaca, \textit{SpO}$_2$ e sono, via HealthConnect/HealthKit), ainda não ativada. Trabalhos futuros devem focar no retreinamento dos modelos com dados longitudinais reais, comparação estatística entre modelos nesses dados, modelagem temporal preditiva e \textit{benchmarking} empírico de latência e consumo energético da inferência \textit{on-device}.
 
 \bibliographystyle{sbc}
 

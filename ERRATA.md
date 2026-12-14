@@ -2,7 +2,7 @@
 
 **Artigo:** Sin, H. J. e Silva, M. D. (2026). *Predicting Asthma Exacerbations in Digital Health Ecosystems Using Machine Learning Frameworks*. Anais do Encontro Nacional de Inteligência Artificial e Computacional (ENIAC 2026). SBC.
 
-**Data desta errata:** 5 de novembro de 2026 (atualizada em 1º e em 13 de dezembro de 2026)
+**Data desta errata:** 5 de novembro de 2026 (atualizada em 1º, 13 e 14 de dezembro de 2026)
 
 **DOI da versão publicada:** [10.5753/eniac.2026.30598](https://doi.org/10.5753/eniac.2026.30598)
 
@@ -25,7 +25,7 @@ Um estudo de ablação posterior à publicação reproduziu exatamente os result
 
 Assim, o desempenho reportado decorre de vazamento de dados por construção, e não de capacidade preditiva. Os resultados devem ser interpretados como uma **demonstração do pipeline metodológico**, e não como evidência de que o modelo prevê o risco de exacerbação. A Seção 4.3 do artigo publicado mencionava apenas que o `riskScore` introduzia uma sobreposição indireta que contribuía "parcialmente" para a AUC. O artigo descrevia as quatro variáveis como sintéticas, mas não informava que `hadCrisisToday` e `emergencyCount` também derivavam do rótulo, nem que `emergencyCount` dependia diretamente de `high_risk`. A ablação mostrou que essas três variáveis explicam a totalidade do desempenho.
 
-O `riskScore` não depende só dos sintomas: combina a soma de sintomas (peso de 35%) com poluição (30%), déficit de FEV₁ (20%) e pólen (15%), mais um ruído aleatório. Por isso, poluição, FEV₁ e pólen também aparecem entre os cinco atributos mais importantes da Figura 3: eles permitem ao modelo descontar essa parte do escore e recuperar a soma de sintomas. A AUC média do XGBoost nas mesmas 30 dobras mostra isso (o código desta decomposição ainda não está neste repositório):
+O `riskScore` não depende só dos sintomas: combina a soma de sintomas (peso de 35%) com poluição (30%), déficit de FEV₁ (20%) e pólen (15%), mais um ruído aleatório. Por isso, poluição, FEV₁ e pólen também aparecem entre os cinco atributos mais importantes da Figura 3: eles permitem ao modelo descontar essa parte do escore e recuperar a soma de sintomas. A AUC média do XGBoost nas mesmas 30 dobras mostra isso ([`ablacao_decomposicao.csv`](ablacao_decomposicao.csv)):
 
 | Variáveis usadas | AUC média (30 dobras) |
 |---|---|
@@ -38,7 +38,7 @@ Os testes estatísticos (Wilcoxon pareado, 30 dobras de validação cruzada 10-f
 
 ### Limiar de decisão escolhido no conjunto de teste
 
-O artigo publicado informa que o limiar de 0,466 foi "calibrado para maximizar o F1-Score", mas não diz em qual conjunto. No código ([`eniac_experiment.py`](eniac_experiment.py), seção 7), o limiar foi escolhido varrendo valores sobre o **próprio conjunto de teste**, que o artigo descreve como "independente". Por isso, o Recall de 89,2% no limiar otimizado é uma estimativa otimista, mesmo sem considerar o vazamento. Com o limiar calibrado apenas no treino (predições fora da dobra), o XGBoost obtém Recall de 0,899 e especificidade de 0,751 no cenário original. Sem as variáveis derivadas do rótulo, todos os modelos passam a classificar praticamente todos os casos como alto risco (Recall 1,000, especificidade 0,000). Os valores com o limiar calibrado no treino vêm de um experimento posterior, cujo código ainda não está neste repositório.
+O artigo publicado informa que o limiar de 0,466 foi "calibrado para maximizar o F1-Score", mas não diz em qual conjunto. No código ([`eniac_experiment.py`](eniac_experiment.py), seção 7), o limiar foi escolhido varrendo valores sobre o **próprio conjunto de teste**, que o artigo descreve como "independente". Por isso, o Recall de 89,2% no limiar otimizado é uma estimativa otimista, mesmo sem considerar o vazamento. Com o limiar calibrado apenas no treino (predições fora da dobra), o XGBoost obtém Recall de 0,899 e especificidade de 0,751 no cenário original. Sem as variáveis derivadas do rótulo, todos os modelos passam a classificar praticamente todos os casos como alto risco (Recall 1,000, especificidade 0,000). Os valores de todos os modelos e cenários com o limiar calibrado no treino estão em [`ablacao_limiar_treino.csv`](ablacao_limiar_treino.csv).
 
 ### Correções de interpretação na versão corrigida (dezembro de 2026)
 
@@ -97,7 +97,9 @@ Uma nova conferência do artigo contra os dados, o código e os textos das refer
 | Conclusão | "7 variáveis adicionais" a integrar no aplicativo | O número foi retirado. |
 | Referências | Altman e Bland (1994), *Diagnostic tests 2: Predictive values* | O artigo que trata de sensibilidade é *Diagnostic tests 1: Sensitivity and specificity*. |
 
-Script e resultados da ablação: [`ablacao.py`](ablacao.py) e [`ablacao_resultados.csv`](ablacao_resultados.csv). Para reproduzir: `python ablacao.py asthma_disease_data.csv ablacao_resultados.csv`.
+Script e resultados da ablação: [`ablacao.py`](ablacao.py), [`ablacao_resultados.csv`](ablacao_resultados.csv), [`ablacao_decomposicao.csv`](ablacao_decomposicao.csv) e [`ablacao_limiar_treino.csv`](ablacao_limiar_treino.csv). Para reproduzir: `python ablacao.py asthma_disease_data.csv ablacao_resultados.csv`, com as versões de [`requirements.txt`](requirements.txt).
+
+Em 14 de dezembro de 2026, `ablacao_resultados.csv` foi gerado de novo com essas versões. Só mudaram valores do Gradient Boosting: até 0,005 na AUC e, sem as variáveis derivadas do rótulo, o Recall (de 0,888 para 0,809) e o F1-Score (de 0,694 para 0,670) no limiar de 0,5. Nenhum número citado nesta errata ou no artigo foi afetado.
 
 ---
 
